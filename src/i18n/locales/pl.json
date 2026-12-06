@@ -24,7 +24,31 @@
   "pages": {
     "energyMix": {
       "title": "Miks energii",
-      "description": "Średni udział źródeł energii w Wielkiej Brytanii dziś, jutro i pojutrze."
+      "description": "Średni udział źródeł energii w Wielkiej Brytanii dziś, jutro i pojutrze.",
+      "relative": {
+        "today": "Dziś",
+        "tomorrow": "Jutro",
+        "dayAfter": "Pojutrze"
+      },
+      "cleanest": "Najczystszy dzień",
+      "cleanEnergy": "czystej energii",
+      "barLabel": "Miks energii: {{value}} z czystych źródeł",
+      "partial": "Dane niepełne",
+      "partialUntil": "prognoza do {{time}}, {{n}} z {{expected}} półgodzin",
+      "partialCount": "{{n}} z {{expected}} półgodzin",
+      "noForecast": "brak prognozy na ten dzień",
+      "cleanSources": "Czyste źródła",
+      "otherSources": "Pozostałe",
+      "clean": "czyste",
+      "tableToggle": "Wszystkie paliwa w procentach",
+      "fuel": "Paliwo",
+      "cleanTotal": "Czysta energia razem",
+      "chartTitle": "Czysta energia co 30 minut",
+      "chartDescription": "Udział czystych źródeł w każdej półgodzinie prognozy ({{ukLabel}}).",
+      "now": "teraz",
+      "fetchedAt": "Prognoza pobrana: {{time}}",
+      "stale": "serwis prognoz jest niedostępny, pokazujemy ostatnie zapisane dane",
+      "tooltipClean": "Czysta energia"
     },
     "chargingWindow": {
       "title": "Okno ładowania",
@@ -42,6 +66,17 @@
       "title": "Nie ma takiej strony",
       "back": "Wróć do miksu energii"
     }
+  },
+  "fuels": {
+    "wind": "Wiatr",
+    "nuclear": "Atom",
+    "biomass": "Biomasa",
+    "hydro": "Woda",
+    "solar": "Słońce",
+    "gas": "Gaz",
+    "imports": "Import",
+    "other": "Inne",
+    "coal": "Węgiel"
   },
   "queryState": {
     "loading": "Ładowanie…",

@@ -36,6 +36,18 @@
   --shadow: 0 1px 2px rgb(16 24 20 / 6%), 0 2px 8px rgb(16 24 20 / 6%);
   --skeleton: #e3e9e6;
   --skeleton-shine: #f1f5f3;
+
+  /* Fuels: clean sources in saturated greens (strongest = usually largest), the rest in recessive greys */
+  --fuel-wind: #14532d;
+  --fuel-nuclear: #15803d;
+  --fuel-biomass: #22a35a;
+  --fuel-hydro: #5fd08a;
+  --fuel-solar: #a7e8bd;
+  --fuel-gas: #9aa3ad;
+  --fuel-imports: #b5bcc4;
+  --fuel-other: #cdd2d8;
+  --fuel-coal: #e1e4e8;
+  --info-soft: #eef2f0;
 }
 
 :root[data-theme='dark'] {
@@ -55,6 +67,17 @@
   --shadow: 0 1px 2px rgb(0 0 0 / 40%), 0 2px 8px rgb(0 0 0 / 30%);
   --skeleton: #1f2a26;
   --skeleton-shine: #283530;
+
+  --fuel-wind: #a7f3c4;
+  --fuel-nuclear: #5fd98f;
+  --fuel-biomass: #2fb766;
+  --fuel-hydro: #1e8a4c;
+  --fuel-solar: #19663a;
+  --fuel-gas: #6f7a75;
+  --fuel-imports: #58625e;
+  --fuel-other: #46504c;
+  --fuel-coal: #39423e;
+  --info-soft: #1d2824;
 }
 
 /* ---------- Base ---------- */
@@ -413,6 +436,252 @@ button {
   box-shadow: var(--shadow);
 }
 
+/* ---------- Energy mix ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.badge--accent {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  white-space: nowrap;
+}
+
+.badge--info {
+  align-items: flex-start;
+  border-radius: var(--radius-sm);
+  background: var(--info-soft);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.badge--info svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.badge--info strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.day-cards {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .day-cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.day-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.day-card--cleanest {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--shadow);
+  background: linear-gradient(180deg, var(--accent-soft), var(--surface) 70%);
+}
+
+.day-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.day-card__title {
+  display: flex;
+  flex-direction: column;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.day-card__date {
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.day-card__value {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.day-card__percent {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.day-card--cleanest .day-card__percent {
+  color: var(--accent-strong);
+}
+
+.day-card__partial {
+  align-self: stretch;
+  font-size: 0.8125rem;
+}
+
+.mix-bar {
+  display: flex;
+  gap: 2px;
+  height: 0.875rem;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.mix-bar--empty {
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 6px, transparent 6px 12px);
+  border: 1px dashed var(--border);
+}
+
+.mix-bar__segment {
+  flex-basis: 0;
+  min-width: 2px;
+}
+
+.fuel-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  font-size: 0.8125rem;
+}
+
+.fuel-legend__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.fuel-legend__title {
+  font-weight: 600;
+}
+
+.fuel-legend__list {
+  display: contents;
+  list-style: none;
+}
+
+.fuel-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-muted);
+}
+
+.fuel-legend__swatch {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--space-1);
+  border-radius: 3px;
+  vertical-align: -1px;
+  flex-shrink: 0;
+}
+
+.fuel-table {
+  padding: 0;
+}
+
+.fuel-table__summary {
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.fuel-table__scroll {
+  overflow-x: auto;
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.fuel-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.fuel-table th,
+.fuel-table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.fuel-table thead th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.fuel-table tbody th {
+  font-weight: 400;
+}
+
+.fuel-table tfoot th,
+.fuel-table tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.fuel-table .num {
+  text-align: right;
+}
+
+.data-note {
+  margin-top: calc(-1 * var(--space-3));
+  font-size: 0.8125rem;
+}
+
+.chart-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chart-card__title {
+  font-size: 1.05rem;
+}
+
+.chart-card__plot {
+  height: 16rem;
+  margin-left: calc(-1 * var(--space-2));
+}
+
+@media (min-width: 768px) {
+  .chart-card__plot {
+    height: 20rem;
+  }
+}
+
+.chart-tooltip {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.8125rem;
+}
 /* ---------- Query state ---------- */
 .query-state {
   display: flex;
