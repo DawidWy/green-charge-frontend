@@ -24,6 +24,8 @@
   --surface: #ffffff;
   --surface-2: #eef2f0;
   --border: #dde4e0;
+  /* Borders of form controls and buttons: at least 3:1 against surface/bg (WCAG 1.4.11). */
+  --border-strong: #7e8e86;
   --text: #15201b;
   --text-muted: #5b6b63;
   --accent: #15803d;
@@ -55,6 +57,7 @@
   --surface: #151d1a;
   --surface-2: #1d2824;
   --border: #2a3732;
+  --border-strong: #64756d;
   --text: #e6eeea;
   --text-muted: #97a8a0;
   --accent: #4ade80;
@@ -378,7 +381,7 @@ button {
   place-items: center;
   width: 2.5rem;
   height: 2.5rem;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
   cursor: pointer;
@@ -391,7 +394,7 @@ button {
 .segmented {
   display: inline-flex;
   padding: 2px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface-2);
 }
@@ -410,9 +413,13 @@ button {
 }
 
 .segmented__option[aria-pressed='true'] {
-  background: var(--surface);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.segmented__option:hover:not([aria-pressed='true'], [aria-selected='true']) {
   color: var(--text);
-  box-shadow: var(--shadow);
 }
 
 /* ---------- Pages ---------- */
@@ -694,7 +701,7 @@ button {
   font-weight: 600;
 }
 
-.window-card {
+.result-card {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -707,11 +714,11 @@ button {
   transition: opacity var(--transition);
 }
 
-.window-card[aria-busy='true'] {
+.result-card[aria-busy='true'] {
   opacity: 0.6;
 }
 
-.window-card__header {
+.result-card__header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -720,7 +727,7 @@ button {
   align-self: stretch;
 }
 
-.window-card__eyebrow {
+.result-card__eyebrow {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
@@ -729,32 +736,32 @@ button {
   font-weight: 600;
 }
 
-.window-card__updating {
+.result-card__updating {
   font-size: 0.8125rem;
 }
 
-.window-card__day {
+.result-card__day {
   font-size: 1.05rem;
   font-weight: 600;
 }
 
-.window-card__time {
+.result-card__time {
   font-size: 1.75rem;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
 
-.window-card__zone {
+.result-card__zone {
   font-size: 0.875rem;
   font-weight: 400;
 }
 
-.window-card__percent {
+.result-card__percent {
   color: var(--accent-strong);
 }
 
-.window-card__note {
+.result-card__note {
   margin-top: 0;
 }
 
@@ -853,7 +860,7 @@ button {
 }
 
 .button--secondary {
-  border-color: var(--border);
+  border-color: var(--border-strong);
   background: var(--surface);
   color: var(--text);
 }
@@ -891,7 +898,7 @@ button {
 .input {
   min-height: 2.5rem;
   padding: 0 var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
@@ -993,9 +1000,9 @@ button {
 }
 
 .tabs__tab[aria-selected='true'] {
-  background: var(--surface);
-  color: var(--text);
-  box-shadow: var(--shadow);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 
 .tabs__count {
@@ -1220,10 +1227,10 @@ button {
   --fc-now-indicator-color: var(--danger);
   --fc-highlight-color: color-mix(in srgb, var(--accent) 22%, transparent);
   --fc-button-bg-color: var(--surface);
-  --fc-button-border-color: var(--border);
+  --fc-button-border-color: var(--border-strong);
   --fc-button-text-color: var(--text);
   --fc-button-hover-bg-color: var(--surface-2);
-  --fc-button-hover-border-color: var(--border);
+  --fc-button-hover-border-color: var(--border-strong);
   --fc-button-active-bg-color: var(--accent-soft);
   --fc-button-active-border-color: var(--accent);
   --fc-event-border-color: transparent;
@@ -1329,8 +1336,56 @@ button {
 
 .reservation__side {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
+}
+
+@media (max-width: 479px) {
+  .reservation__side {
+    flex-basis: 100%;
+  }
+
+  .reservation__side .button {
+    flex: 1;
+  }
+}
+
+/* Green score: average clean share of the reservation's time. The level is spelled out, not only coloured. */
+.green-score {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.green-score--high {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.green-score--medium {
+  background: var(--info-soft);
+  color: var(--text);
+}
+
+.green-score--low {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.green-score--none {
+  padding: 0;
+  color: var(--text-muted);
+}
+
+.green-score__level {
+  font-weight: 400;
 }
 
 .empty-state {
@@ -1347,5 +1402,42 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Charging window: charger picker and result ---------- */
+.window-controls__charger {
+  max-width: 24rem;
+}
+
+.field__hint {
+  font-size: 0.8125rem;
+}
+
+.result-card__charger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+
+.result-card__book {
+  align-self: stretch;
+}
+
+@media (min-width: 480px) {
+  .result-card__book {
+    align-self: flex-start;
+  }
+}
+
+/* A window across midnight has two dates in the time line: smaller on phones so it wraps cleanly. */
+@media (max-width: 479px) {
+  .result-card__time {
+    font-size: 1.375rem;
+  }
+
+  .export-actions .button {
+    flex: 1;
   }
 }

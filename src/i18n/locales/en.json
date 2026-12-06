@@ -63,7 +63,11 @@
       "updating": "Updating…",
       "chartTitle": "Clean energy and the chosen window",
       "chartDescription": "The cleanest window highlighted against the 30-minute forecast ({{ukLabel}}).",
-      "window": "window"
+      "window": "window",
+      "chargerLabel": "Charger",
+      "anyCharger": "Any charger",
+      "chargerHint": "With a charger chosen, the window skips times already booked on it.",
+      "freeOn": "Free on: {{charger}}"
     },
     "chargers": {
       "title": "Chargers",
@@ -131,7 +135,14 @@
       "downloadIcs": "Download .ics",
       "downloadCsv": "Download CSV",
       "downloading": "Downloading…",
-      "historyNote": "Past and cancelled reservations are remembered in this browser. The export includes upcoming reservations."
+      "historyNote": "Past and cancelled reservations are remembered in this browser. The export includes upcoming reservations.",
+      "greenScore": "Green score",
+      "greenScoreUnknown": "Green score: no forecast for this time",
+      "greenLevels": {
+        "high": "very clean",
+        "medium": "moderate",
+        "low": "little clean energy"
+      }
     },
     "notFound": {
       "title": "Page not found",

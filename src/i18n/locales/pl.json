@@ -65,7 +65,11 @@
       "updating": "Aktualizuję…",
       "chartTitle": "Czysta energia i wybrane okno",
       "chartDescription": "Podświetlone najczystsze okno na tle prognozy co 30 minut ({{ukLabel}}).",
-      "window": "okno"
+      "window": "okno",
+      "chargerLabel": "Ładowarka",
+      "anyCharger": "Dowolna ładowarka",
+      "chargerHint": "Po wyborze ładowarki okno pomija terminy, które są już na niej zarezerwowane.",
+      "freeOn": "Wolny termin na: {{charger}}"
     },
     "chargers": {
       "title": "Ładowarki",
@@ -133,7 +137,14 @@
       "downloadIcs": "Pobierz .ics",
       "downloadCsv": "Pobierz CSV",
       "downloading": "Pobieram…",
-      "historyNote": "Minione i anulowane rezerwacje są zapamiętywane w tej przeglądarce. Eksport obejmuje nadchodzące rezerwacje."
+      "historyNote": "Minione i anulowane rezerwacje są zapamiętywane w tej przeglądarce. Eksport obejmuje nadchodzące rezerwacje.",
+      "greenScore": "Zielony wynik",
+      "greenScoreUnknown": "Zielony wynik: brak prognozy dla tego terminu",
+      "greenLevels": {
+        "high": "bardzo czysto",
+        "medium": "umiarkowanie",
+        "low": "mało czystej energii"
+      }
     },
     "notFound": {
       "title": "Nie ma takiej strony",
