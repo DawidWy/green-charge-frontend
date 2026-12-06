@@ -2,7 +2,8 @@
 export const queryKeys = {
   energyMix: ['energy-mix'] as const,
   intervals: ['energy-mix', 'intervals'] as const,
-  chargingWindow: (hours: number) => ['charging-window', hours] as const,
+  chargingWindowAll: ['charging-window'] as const,
+  chargingWindow: (hours: number, chargerId?: number) => ['charging-window', hours, chargerId ?? null] as const,
   chargers: ['chargers'] as const,
   chargerReservationsAll: ['chargers', 'reservations'] as const,
   chargerReservations: (chargerId: number, from?: string, to?: string) =>

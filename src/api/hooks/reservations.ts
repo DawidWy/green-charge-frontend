@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 
 import { api, unwrap } from '../client'
 import { getClientId } from '../clientId'
@@ -8,6 +8,15 @@ import { markReservationCancelled, rememberReservations } from '../reservationHi
 import type { CreateReservationRequest, Reservation } from '../types'
 
 const clientHeader = () => ({ 'X-Client-Id': getClientId() })
+
+/** Everything that depends on reservations: "mine", charger calendars and per-charger charging windows. */
+function invalidateAfterReservationChange(queryClient: QueryClient) {
+  return Promise.all([
+    queryClient.invalidateQueries({ queryKey: queryKeys.myReservations }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.chargerReservationsAll }),
+    queryClient.invalidateQueries({ queryKey: queryKeys.chargingWindowAll }),
+  ])
+}
 
 export function useMyReservations() {
   return useQuery({
@@ -27,12 +36,8 @@ export function useCreateReservation() {
     mutationFn: (body) =>
       unwrap(api.POST('/api/reservations', { params: { header: clientHeader() }, body })),
     onSuccess: (reservation) => rememberReservations([reservation]),
-    onSettled: () =>
-      // On 409 the slot list is outdated too, so refresh both on error as well.
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.myReservations }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.chargerReservationsAll }),
-      ]),
+    // On 409 the slot list is outdated too, so refresh on error as well.
+    onSettled: () => invalidateAfterReservationChange(queryClient),
   })
 }
 
@@ -53,11 +58,7 @@ export function useCancelReservation() {
     onError: (_error, _id, context) => {
       if (context?.previous) queryClient.setQueryData(queryKeys.myReservations, context.previous)
     },
-    onSettled: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.myReservations }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.chargerReservationsAll }),
-      ]),
+    onSettled: () => invalidateAfterReservationChange(queryClient),
   })
 }
 

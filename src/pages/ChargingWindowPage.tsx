@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router'
 
-import { MAX_HOURS, MIN_HOURS, useChargingWindow, useIntervals, type ChargingWindow } from '../api'
+import { MAX_HOURS, MIN_HOURS, useChargers, useChargingWindow, useIntervals, type Charger, type ChargingWindow } from '../api'
 import { CleanShareChart } from '../components/energy/CleanShareChart'
-import { LeafIcon } from '../components/icons'
+import { LeafIcon, PlugIcon } from '../components/icons'
 import { routes } from '../components/layout/navItems'
 import { PageHeader } from '../components/PageHeader'
 import { QueryState } from '../components/QueryState'
@@ -23,13 +23,26 @@ function parseHours(value: string | null): number {
   return Number.isInteger(hours) && hours >= MIN_HOURS && hours <= MAX_HOURS ? hours : DEFAULT_HOURS
 }
 
-/** Link to the booking screen with the window prefilled. */
-function bookingHref(result: Pick<ChargingWindow, 'start' | 'hours'>): string {
+function parseChargerId(value: string | null): number | undefined {
+  const id = Number(value)
+  return Number.isInteger(id) && id > 0 ? id : undefined
+}
+
+/** Link to the booking screen with the window (and the charger, if chosen) prefilled. */
+function bookingHref(result: Pick<ChargingWindow, 'start' | 'hours'>, chargerId?: number): string {
   const params = new URLSearchParams({ start: result.start, hours: String(result.hours) })
+  if (chargerId !== undefined) params.set('charger', String(chargerId))
   return `${routes.chargers}?${params}`
 }
 
-function WindowResult({ result, updating }: { result: ChargingWindow; updating: boolean }) {
+interface WindowResultProps {
+  result: ChargingWindow
+  updating: boolean
+  /** The charger the window was checked against; `undefined` = any charger. */
+  charger?: Charger
+}
+
+function WindowResult({ result, updating, charger }: WindowResultProps) {
   const { t } = useTranslation()
   const time = useUkTime()
   const language = currentLanguage()
@@ -72,7 +85,14 @@ function WindowResult({ result, updating }: { result: ChargingWindow; updating: 
         <span className="muted">{t('pages.chargingWindow.cleanEnergy')}</span>
       </p>
 
-      <Link to={bookingHref(result)} className="button result-card__book">
+      {charger && (
+        <p className="result-card__charger">
+          <PlugIcon width={16} height={16} aria-hidden="true" />
+          {t('pages.chargingWindow.freeOn', { charger: charger.name })}
+        </p>
+      )}
+
+      <Link to={bookingHref(result, charger?.id)} className="button result-card__book">
         {t('pages.chargingWindow.book')}
       </Link>
 
@@ -90,8 +110,11 @@ export function ChargingWindowPage() {
   const now = useNow()
   const [searchParams, setSearchParams] = useSearchParams()
   const hours = parseHours(searchParams.get('hours'))
+  const chargerId = parseChargerId(searchParams.get('charger'))
 
-  const windowQuery = useChargingWindow(hours)
+  const chargersQuery = useChargers()
+  const windowQuery = useChargingWindow(hours, chargerId)
+  const charger = chargersQuery.data?.find((c) => c.id === chargerId)
   const intervalsQuery = useIntervals()
 
   const options: ToggleOption<number>[] = HOUR_OPTIONS.map((h) => ({
@@ -100,14 +123,18 @@ export function ChargingWindowPage() {
     ariaLabel: t('pages.chargingWindow.hours', { count: h }),
   }))
 
-  const selectHours = (value: number) =>
+  const setParam = (name: string, value: string | undefined) =>
     setSearchParams(
       (params) => {
-        params.set('hours', String(value))
+        if (value === undefined) params.delete(name)
+        else params.set(name, value)
         return params
       },
       { replace: true },
     )
+
+  const selectHours = (value: number) => setParam('hours', String(value))
+  const selectCharger = (value: string) => setParam('charger', value || undefined)
 
   const result = windowQuery.data
 
@@ -127,8 +154,30 @@ export function ChargingWindowPage() {
         />
       </div>
 
+      <div className="field window-controls__charger">
+        <label htmlFor="window-charger">{t('pages.chargingWindow.chargerLabel')}</label>
+        <select
+          id="window-charger"
+          className="input"
+          value={chargerId ?? ''}
+          onChange={(event) => selectCharger(event.target.value)}
+          disabled={!chargersQuery.isSuccess}
+          aria-describedby="window-charger-hint"
+        >
+          <option value="">{t('pages.chargingWindow.anyCharger')}</option>
+          {chargersQuery.data?.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name} · {c.location}
+            </option>
+          ))}
+        </select>
+        <p id="window-charger-hint" className="muted field__hint">
+          {t('pages.chargingWindow.chargerHint')}
+        </p>
+      </div>
+
       <QueryState<ChargingWindow> query={windowQuery} skeleton={<div className="card"><Skeleton lines={4} /></div>}>
-        {(data) => <WindowResult result={data} updating={windowQuery.isPlaceholderData} />}
+        {(data) => <WindowResult result={data} updating={windowQuery.isPlaceholderData} charger={charger} />}
       </QueryState>
 
       <QueryState query={intervalsQuery} skeleton={<Skeleton height="16rem" lines={1} />}>

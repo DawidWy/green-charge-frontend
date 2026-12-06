@@ -45,7 +45,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Cleanest window of 1–6 hours between tomorrow 00:00 and the day after 24:00 (UK time). */
+        /**
+         * Cleanest window of 1–6 hours between tomorrow 00:00 and the day after 24:00 (UK time).
+         * @description With `chargerId`, the window skips times already reserved on that charger.
+         */
         get: operations["GetChargingWindow"];
         put?: never;
         post?: never;
@@ -376,6 +379,7 @@ export interface operations {
         parameters: {
             query?: {
                 hours?: number;
+                chargerId?: number;
             };
             header?: never;
             path?: never;

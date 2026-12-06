@@ -7,20 +7,25 @@ import {
   CANCELLED_STATUS,
   downloadReservationsExport,
   useCancelReservation,
+  useIntervals,
   useMyReservations,
   useReservationHistory,
   type ExportFormat,
+  type Interval,
   type Reservation,
 } from '../api'
 import { Dialog } from '../components/Dialog'
-import { CalendarIcon, PlugIcon } from '../components/icons'
+import { CalendarIcon, LeafIcon, PlugIcon } from '../components/icons'
 import { routes } from '../components/layout/navItems'
 import { PageHeader } from '../components/PageHeader'
 import { QueryState } from '../components/QueryState'
 import { Skeleton } from '../components/Skeleton'
 import { Tabs, type TabItem } from '../components/Tabs'
 import { useNow } from '../hooks/useNow'
+import { currentLanguage } from '../i18n'
 import { errorMessage } from '../i18n/errorMessage'
+import { averageCleanShare } from '../lib/booking'
+import { formatPercent } from '../lib/format'
 import { useUkTime } from '../lib/useUkTime'
 
 const TABS = ['upcoming', 'past', 'cancelled'] as const
@@ -61,6 +66,7 @@ export function MyReservationsPage() {
   const mine = useMyReservations()
   const history = useReservationHistory()
   const cancel = useCancelReservation()
+  const intervals = useIntervals().data?.intervals
   const [toCancel, setToCancel] = useState<Reservation | null>(null)
   const [downloading, setDownloading] = useState<ExportFormat | null>(null)
 
@@ -146,6 +152,7 @@ export function MyReservationsPage() {
                   key={reservation.id}
                   reservation={reservation}
                   chargerName={chargerName(reservation)}
+                  intervals={intervals}
                   now={now}
                   tab={tab}
                   onCancel={() => setToCancel(reservation)}
@@ -193,16 +200,51 @@ function CancelSummary({ reservation, chargerName }: { reservation: Reservation;
   )
 }
 
+/** Green score thresholds (average clean share in %). */
+const GREEN_SCORE_HIGH = 60
+const GREEN_SCORE_MEDIUM = 40
+
+type GreenLevel = 'high' | 'medium' | 'low'
+
+function greenLevel(cleanShare: number): GreenLevel {
+  if (cleanShare >= GREEN_SCORE_HIGH) return 'high'
+  if (cleanShare >= GREEN_SCORE_MEDIUM) return 'medium'
+  return 'low'
+}
+
+/** Average clean energy share of the reservation's time, from the forecast; hidden while it loads. */
+function GreenScore({ reservation, intervals }: { reservation: Reservation; intervals?: readonly Interval[] }) {
+  const { t } = useTranslation()
+  if (!intervals) return null
+
+  const share = averageCleanShare(intervals, new Date(reservation.start), new Date(reservation.end))
+  if (share === null) {
+    return <p className="green-score green-score--none">{t('pages.reservations.greenScoreUnknown')}</p>
+  }
+
+  const level = greenLevel(share)
+  return (
+    <p className={`green-score green-score--${level}`}>
+      <LeafIcon width={14} height={14} aria-hidden="true" />
+      <span>
+        {t('pages.reservations.greenScore')}: <strong>{formatPercent(share, currentLanguage())}</strong>
+        <span className="green-score__level"> · {t(`pages.reservations.greenLevels.${level}`)}</span>
+      </span>
+    </p>
+  )
+}
+
 interface ReservationItemProps {
   reservation: Reservation
   chargerName: string
+  intervals?: readonly Interval[]
   now: number
   tab: Tab
   onCancel: () => void
   cancelling: boolean
 }
 
-function ReservationItem({ reservation, chargerName, now, tab, onCancel, cancelling }: ReservationItemProps) {
+function ReservationItem({ reservation, chargerName, intervals, now, tab, onCancel, cancelling }: ReservationItemProps) {
   const { t } = useTranslation()
   const time = useUkTime()
   const started = Date.parse(reservation.start) <= now
@@ -219,6 +261,7 @@ function ReservationItem({ reservation, chargerName, now, tab, onCancel, cancell
           <span className="muted"> ({time.ukLabel})</span>
         </p>
         <p className="muted">{t('pages.chargingWindow.hours', { count: reservation.durationHours })}</p>
+        <GreenScore reservation={reservation} intervals={intervals} />
       </div>
       <div className="reservation__side">
         {tab === 'upcoming' && started && <span className="badge badge--accent">{t('pages.reservations.inProgress')}</span>}
