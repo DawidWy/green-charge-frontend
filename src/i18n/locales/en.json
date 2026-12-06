@@ -24,7 +24,31 @@
   "pages": {
     "energyMix": {
       "title": "Energy mix",
-      "description": "Average share of energy sources in Great Britain today, tomorrow and the day after."
+      "description": "Average share of energy sources in Great Britain today, tomorrow and the day after.",
+      "relative": {
+        "today": "Today",
+        "tomorrow": "Tomorrow",
+        "dayAfter": "Day after tomorrow"
+      },
+      "cleanest": "Cleanest day",
+      "cleanEnergy": "clean energy",
+      "barLabel": "Energy mix: {{value}} from clean sources",
+      "partial": "Partial data",
+      "partialUntil": "forecast until {{time}}, {{n}} of {{expected}} half-hours",
+      "partialCount": "{{n}} of {{expected}} half-hours",
+      "noForecast": "no forecast for this day yet",
+      "cleanSources": "Clean sources",
+      "otherSources": "Other",
+      "clean": "clean",
+      "tableToggle": "All fuels in percent",
+      "fuel": "Fuel",
+      "cleanTotal": "Clean energy total",
+      "chartTitle": "Clean energy every 30 minutes",
+      "chartDescription": "Share of clean sources in each half-hour of the forecast ({{ukLabel}}).",
+      "now": "now",
+      "fetchedAt": "Forecast fetched: {{time}}",
+      "stale": "the forecast service is unavailable, showing the last saved data",
+      "tooltipClean": "Clean energy"
     },
     "chargingWindow": {
       "title": "Charging window",
@@ -42,6 +66,17 @@
       "title": "Page not found",
       "back": "Back to the energy mix"
     }
+  },
+  "fuels": {
+    "wind": "Wind",
+    "nuclear": "Nuclear",
+    "biomass": "Biomass",
+    "hydro": "Hydro",
+    "solar": "Solar",
+    "gas": "Gas",
+    "imports": "Imports",
+    "other": "Other",
+    "coal": "Coal"
   },
   "queryState": {
     "loading": "Loading…",
