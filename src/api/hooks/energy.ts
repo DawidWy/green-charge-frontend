@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 import { api, unwrap } from '../client'
 import { queryKeys } from '../queryKeys'
@@ -23,7 +23,10 @@ export function useIntervals() {
   })
 }
 
-/** Cleanest window of `hours` (1–6). Disabled for durations the API would reject. */
+/**
+ * Cleanest window of `hours` (1–6). Disabled for durations the API would reject.
+ * Keeps showing the previous result while a new duration loads (`isPlaceholderData`).
+ */
 export function useChargingWindow(hours: number) {
   const valid = Number.isInteger(hours) && hours >= MIN_HOURS && hours <= MAX_HOURS
 
@@ -32,5 +35,6 @@ export function useChargingWindow(hours: number) {
     queryFn: ({ signal }) => unwrap(api.GET('/api/charging-window', { params: { query: { hours } }, signal })),
     enabled: valid,
     staleTime: FORECAST_STALE_TIME,
+    placeholderData: keepPreviousData,
   })
 }

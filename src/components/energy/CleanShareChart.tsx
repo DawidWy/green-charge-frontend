@@ -6,6 +6,7 @@ import {
   CartesianGrid,
   Line,
   LineChart,
+  ReferenceArea,
   ReferenceLine,
   ResponsiveContainer,
   Tooltip,
@@ -61,8 +62,17 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: readonl
   )
 }
 
-/** Clean energy share every 30 minutes across the forecast, with a "now" marker. */
-export function CleanShareChart({ intervals, now }: { intervals: Interval[]; now: number }) {
+interface CleanShareChartProps {
+  intervals: Interval[]
+  now: number
+  /** A `[from, to)` range (ms) to shade, e.g. the cleanest charging window. */
+  highlight?: { from: number; to: number; label?: string }
+  title?: string
+  description?: string
+}
+
+/** Clean energy share every 30 minutes across the forecast, with a "now" marker and an optional highlighted range. */
+export function CleanShareChart({ intervals, now, highlight, title, description }: CleanShareChartProps) {
   const { t } = useTranslation()
   const time = useUkTime()
   const language = currentLanguage()
@@ -86,8 +96,8 @@ export function CleanShareChart({ intervals, now }: { intervals: Interval[]; now
   return (
     <figure className="card chart-card">
       <figcaption className="chart-card__caption">
-        <h2 className="chart-card__title">{t('pages.energyMix.chartTitle')}</h2>
-        <p className="muted">{t('pages.energyMix.chartDescription', { ukLabel: time.ukLabel })}</p>
+        <h2 className="chart-card__title">{title ?? t('pages.energyMix.chartTitle')}</h2>
+        <p className="muted">{description ?? t('pages.energyMix.chartDescription', { ukLabel: time.ukLabel })}</p>
       </figcaption>
 
       <div className="chart-card__plot">
@@ -119,6 +129,25 @@ export function CleanShareChart({ intervals, now }: { intervals: Interval[]; now
             {midnights.map((m) => (
               <ReferenceLine key={m} x={m} stroke="var(--border)" strokeDasharray="4 4" />
             ))}
+
+            {highlight && (
+              <ReferenceArea
+                x1={Math.max(highlight.from, from)}
+                x2={Math.min(highlight.to, to)}
+                y1={0}
+                y2={100}
+                fill="var(--accent)"
+                fillOpacity={0.15}
+                stroke="var(--accent)"
+                strokeOpacity={0.6}
+                label={
+                  highlight.label
+                    ? { value: highlight.label, position: 'insideTop', fill: 'var(--accent-strong)', fontSize: 12, fontWeight: 600 }
+                    : undefined
+                }
+                ifOverflow="hidden"
+              />
+            )}
 
             {showNow && (
               <ReferenceLine

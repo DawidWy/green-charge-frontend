@@ -682,6 +682,82 @@ button {
   box-shadow: var(--shadow);
   font-size: 0.8125rem;
 }
+/* ---------- Charging window ---------- */
+.window-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.window-controls__label {
+  font-weight: 600;
+}
+
+.window-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--shadow);
+  background: linear-gradient(180deg, var(--accent-soft), var(--surface) 70%);
+  transition: opacity var(--transition);
+}
+
+.window-card[aria-busy='true'] {
+  opacity: 0.6;
+}
+
+.window-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  align-self: stretch;
+}
+
+.window-card__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--accent-strong);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.window-card__updating {
+  font-size: 0.8125rem;
+}
+
+.window-card__day {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.window-card__time {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.window-card__zone {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.window-card__percent {
+  color: var(--accent-strong);
+}
+
+.window-card__note {
+  margin-top: 0;
+}
+
 /* ---------- Query state ---------- */
 .query-state {
   display: flex;

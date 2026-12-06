@@ -52,7 +52,18 @@
     },
     "chargingWindow": {
       "title": "Charging window",
-      "description": "The cleanest charging window of the chosen length (1–6 h) over the next two days."
+      "description": "The cleanest charging window of the chosen length (1–6 h) over the next two days.",
+      "durationLabel": "Charging time",
+      "hoursShort": "{{count}} h",
+      "hours_one": "{{count}} hour",
+      "hours_other": "{{count}} hours",
+      "resultTitle": "Cleanest {{hours}} h window",
+      "cleanEnergy": "average clean energy share",
+      "book": "Book this slot",
+      "updating": "Updating…",
+      "chartTitle": "Clean energy and the chosen window",
+      "chartDescription": "The cleanest window highlighted against the 30-minute forecast ({{ukLabel}}).",
+      "window": "window"
     },
     "chargers": {
       "title": "Chargers",
