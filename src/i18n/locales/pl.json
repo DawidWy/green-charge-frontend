@@ -69,11 +69,71 @@
     },
     "chargers": {
       "title": "Ładowarki",
-      "description": "Wybierz ładowarkę i zarezerwuj wolny termin."
+      "description": "Wybierz ładowarkę i zarezerwuj wolny termin.",
+      "listTitle": "Dostępne ładowarki",
+      "areaFilter": "Filtruj po lokalizacji",
+      "allAreas": "Wszystkie",
+      "power": "{{value}} kW",
+      "selected": "Wybrana",
+      "noChargers": "Brak ładowarek.",
+      "pickCharger": "Wybierz ładowarkę, aby zobaczyć jej kalendarz i zarezerwować termin.",
+      "fromWindow": "Termin z okna ładowania:",
+      "bookTitle": "Rezerwacja: {{charger}}",
+      "timesInUk": "Wszystkie godziny podajemy w strefie {{ukLabel}}.",
+      "date": "Data",
+      "startTime": "Początek",
+      "end": "Koniec rezerwacji",
+      "cleanShare": "Średni udział czystej energii",
+      "noForecast": "brak prognozy dla tego terminu",
+      "book": "Zarezerwuj",
+      "booking": "Rezerwuję…",
+      "booked": "Zarezerwowano {{charger}}",
+      "conflict": "Ta ładowarka jest zajęta {{ranges}}.",
+      "bookFrom": "Zarezerwuj od {{time}}",
+      "validation": {
+        "date": "Wybierz datę.",
+        "time": "Wybierz początek o pełnej godzinie lub o wpół do.",
+        "hours": "Czas ładowania musi wynosić od 1 do 6 godzin.",
+        "past": "Ten termin już minął — wybierz późniejszy."
+      },
+      "calendar": {
+        "title": "Kalendarz ładowarki",
+        "hint": "Zaznacz wolny zakres (przeciągnij lub przytrzymaj na telefonie), aby wypełnić formularz.",
+        "busy": "Zajęte",
+        "mine": "Moja rezerwacja",
+        "draft": "Twój wybór",
+        "legend": "Legenda kalendarza"
+      }
     },
     "reservations": {
       "title": "Moje rezerwacje",
-      "description": "Nadchodzące rezerwacje z tej przeglądarki."
+      "description": "Rezerwacje z tej przeglądarki: nadchodzące, minione i anulowane.",
+      "tabsLabel": "Rodzaj rezerwacji",
+      "tabs": {
+        "upcoming": "Nadchodzące",
+        "past": "Minione",
+        "cancelled": "Anulowane"
+      },
+      "empty": {
+        "upcoming": "Nie masz nadchodzących rezerwacji.",
+        "past": "Brak minionych rezerwacji.",
+        "cancelled": "Brak anulowanych rezerwacji."
+      },
+      "bookNow": "Zarezerwuj ładowarkę",
+      "charger": "Ładowarka {{id}}",
+      "inProgress": "W trakcie",
+      "statusCancelled": "Anulowana",
+      "cancel": "Anuluj",
+      "cancelTitle": "Anulować rezerwację?",
+      "cancelQuestion": "{{charger}}, {{range}}. Termin zostanie zwolniony dla innych.",
+      "keep": "Nie, zostaw",
+      "confirmCancel": "Tak, anuluj",
+      "cancelled": "Anulowano rezerwację: {{charger}}",
+      "export": "Eksport rezerwacji",
+      "downloadIcs": "Pobierz .ics",
+      "downloadCsv": "Pobierz CSV",
+      "downloading": "Pobieram…",
+      "historyNote": "Minione i anulowane rezerwacje są zapamiętywane w tej przeglądarce. Eksport obejmuje nadchodzące rezerwacje."
     },
     "notFound": {
       "title": "Nie ma takiej strony",
