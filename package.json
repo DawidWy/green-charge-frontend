@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "gen:api": "openapi-typescript https://raw.githubusercontent.com/DawidWy/green-charge-backend/main/openapi/v1.json -o src/api/schema.d.ts",
+    "gen:api:local": "openapi-typescript ../green-charge-backend/openapi/v1.json -o src/api/schema.d.ts"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
