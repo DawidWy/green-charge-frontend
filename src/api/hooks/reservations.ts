@@ -4,6 +4,7 @@ import { api, unwrap } from '../client'
 import { getClientId } from '../clientId'
 import type { ApiError } from '../errors'
 import { queryKeys } from '../queryKeys'
+import { markReservationCancelled, rememberReservations } from '../reservationHistory'
 import type { CreateReservationRequest, Reservation } from '../types'
 
 const clientHeader = () => ({ 'X-Client-Id': getClientId() })
@@ -11,8 +12,11 @@ const clientHeader = () => ({ 'X-Client-Id': getClientId() })
 export function useMyReservations() {
   return useQuery({
     queryKey: queryKeys.myReservations,
-    queryFn: ({ signal }) =>
-      unwrap(api.GET('/api/reservations/mine', { params: { header: clientHeader() }, signal })),
+    queryFn: async ({ signal }) => {
+      const mine = await unwrap(api.GET('/api/reservations/mine', { params: { header: clientHeader() }, signal }))
+      rememberReservations(mine)
+      return mine
+    },
   })
 }
 
@@ -22,6 +26,7 @@ export function useCreateReservation() {
   return useMutation<Reservation, ApiError, CreateReservationRequest>({
     mutationFn: (body) =>
       unwrap(api.POST('/api/reservations', { params: { header: clientHeader() }, body })),
+    onSuccess: (reservation) => rememberReservations([reservation]),
     onSettled: () =>
       // On 409 the slot list is outdated too, so refresh both on error as well.
       Promise.all([
@@ -44,6 +49,7 @@ export function useCancelReservation() {
       queryClient.setQueryData<Reservation[]>(queryKeys.myReservations, (list) => list?.filter((r) => r.id !== id))
       return { previous }
     },
+    onSuccess: (_data, id) => markReservationCancelled(id),
     onError: (_error, _id, context) => {
       if (context?.previous) queryClient.setQueryData(queryKeys.myReservations, context.previous)
     },
@@ -53,4 +59,42 @@ export function useCancelReservation() {
         queryClient.invalidateQueries({ queryKey: queryKeys.chargerReservationsAll }),
       ]),
   })
+}
+
+export type ExportFormat = 'ics' | 'csv'
+
+const EXPORT_PATHS = {
+  ics: '/api/reservations/mine/export.ics',
+  csv: '/api/reservations/mine/export.csv',
+} as const
+
+/**
+ * Downloads the export file. A plain `<a href>` cannot send `X-Client-Id`, so the file is fetched
+ * (the client middleware adds the header) and saved from a Blob URL.
+ */
+export async function downloadReservationsExport(format: ExportFormat): Promise<void> {
+  const { data, response } = await api.GET(EXPORT_PATHS[format], {
+    params: { header: clientHeader() },
+    parseAs: 'blob',
+  })
+
+  const blob = data as Blob
+  const fileName = fileNameFrom(response.headers.get('content-disposition')) ?? `greencharge-reservations.${format}`
+
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = fileName
+  document.body.append(link)
+  link.click()
+  link.remove()
+  // Revoke later: some browsers start the download asynchronously.
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
+function fileNameFrom(contentDisposition: string | null): string | undefined {
+  if (!contentDisposition) return undefined
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(contentDisposition)
+  if (encoded) return decodeURIComponent(encoded[1])
+  return /filename="?([^";]+)"?/i.exec(contentDisposition)?.[1]
 }

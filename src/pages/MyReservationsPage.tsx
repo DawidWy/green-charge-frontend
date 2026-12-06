@@ -1,13 +1,234 @@
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link, useSearchParams } from 'react-router'
+import { toast } from 'sonner'
 
+import {
+  CANCELLED_STATUS,
+  downloadReservationsExport,
+  useCancelReservation,
+  useMyReservations,
+  useReservationHistory,
+  type ExportFormat,
+  type Reservation,
+} from '../api'
+import { Dialog } from '../components/Dialog'
+import { CalendarIcon, PlugIcon } from '../components/icons'
+import { routes } from '../components/layout/navItems'
 import { PageHeader } from '../components/PageHeader'
+import { QueryState } from '../components/QueryState'
+import { Skeleton } from '../components/Skeleton'
+import { Tabs, type TabItem } from '../components/Tabs'
+import { useNow } from '../hooks/useNow'
+import { errorMessage } from '../i18n/errorMessage'
+import { useUkTime } from '../lib/useUkTime'
+
+const TABS = ['upcoming', 'past', 'cancelled'] as const
+type Tab = (typeof TABS)[number]
+
+function parseTab(value: string | null): Tab {
+  return TABS.includes(value as Tab) ? (value as Tab) : 'upcoming'
+}
+
+/**
+ * Upcoming = what the API lists now (active, not ended). Past and cancelled come from this browser's history,
+ * since the API does not return them.
+ */
+function groupReservations(upcoming: readonly Reservation[], history: Record<string, Reservation>, now: number) {
+  const active = new Set(upcoming.map((r) => r.id))
+  const past: Reservation[] = []
+  const cancelled: Reservation[] = []
+
+  for (const reservation of Object.values(history)) {
+    if (active.has(reservation.id)) continue
+
+    if (reservation.status === CANCELLED_STATUS) cancelled.push(reservation)
+    else if (Date.parse(reservation.end) <= now) past.push(reservation)
+    // Active and not ended, but missing from the API list: it was cancelled elsewhere.
+    else cancelled.push({ ...reservation, status: CANCELLED_STATUS })
+  }
+
+  const byStartDesc = (a: Reservation, b: Reservation) => Date.parse(b.start) - Date.parse(a.start)
+  return { upcoming: [...upcoming], past: past.sort(byStartDesc), cancelled: cancelled.sort(byStartDesc) }
+}
 
 export function MyReservationsPage() {
   const { t } = useTranslation()
+  const now = useNow()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = parseTab(searchParams.get('tab'))
+
+  const mine = useMyReservations()
+  const history = useReservationHistory()
+  const cancel = useCancelReservation()
+  const [toCancel, setToCancel] = useState<Reservation | null>(null)
+  const [downloading, setDownloading] = useState<ExportFormat | null>(null)
+
+  const groups = useMemo(() => groupReservations(mine.data ?? [], history, now), [mine.data, history, now])
+
+  const tabs: TabItem<Tab>[] = TABS.map((value) => ({
+    value,
+    label: (
+      <>
+        {t(`pages.reservations.tabs.${value}`)}
+        {mine.isSuccess && <span className="tabs__count">{groups[value].length}</span>}
+      </>
+    ),
+  }))
+
+  const selectTab = (value: Tab) =>
+    setSearchParams(
+      (params) => {
+        params.set('tab', value)
+        return params
+      },
+      { replace: true },
+    )
+
+  const confirmCancel = () => {
+    if (!toCancel) return
+    const reservation = toCancel
+    setToCancel(null)
+
+    cancel.mutate(reservation.id, {
+      onSuccess: () => toast.success(t('pages.reservations.cancelled', { charger: chargerName(reservation) })),
+      onError: (error) => toast.error(errorMessage(error, t)),
+    })
+  }
+
+  const download = async (format: ExportFormat) => {
+    setDownloading(format)
+    try {
+      await downloadReservationsExport(format)
+    } catch (error) {
+      toast.error(errorMessage(error, t))
+    } finally {
+      setDownloading(null)
+    }
+  }
+
+  const chargerName = (r: Reservation) => r.chargerName ?? t('pages.reservations.charger', { id: r.chargerId })
 
   return (
     <section className="page">
       <PageHeader title={t('pages.reservations.title')} description={t('pages.reservations.description')} />
+
+      <div className="export-actions" role="group" aria-label={t('pages.reservations.export')}>
+        <button type="button" className="button button--secondary" onClick={() => void download('ics')} disabled={downloading !== null}>
+          <CalendarIcon width={16} height={16} />
+          {downloading === 'ics' ? t('pages.reservations.downloading') : t('pages.reservations.downloadIcs')}
+        </button>
+        <button type="button" className="button button--secondary" onClick={() => void download('csv')} disabled={downloading !== null}>
+          {downloading === 'csv' ? t('pages.reservations.downloading') : t('pages.reservations.downloadCsv')}
+        </button>
+      </div>
+
+      <Tabs tabs={tabs} value={tab} onChange={selectTab} label={t('pages.reservations.tabsLabel')}>
+        <QueryState
+          query={mine}
+          skeleton={<Skeleton lines={3} height="4.5rem" />}
+          isEmpty={() => groups[tab].length === 0}
+          empty={
+            <div className="empty-state">
+              <p className="muted">{t(`pages.reservations.empty.${tab}`)}</p>
+              {tab === 'upcoming' && (
+                <Link to={routes.chargers} className="button">
+                  {t('pages.reservations.bookNow')}
+                </Link>
+              )}
+            </div>
+          }
+        >
+          {() => (
+            <ul className="reservation-list">
+              {groups[tab].map((reservation) => (
+                <ReservationItem
+                  key={reservation.id}
+                  reservation={reservation}
+                  chargerName={chargerName(reservation)}
+                  now={now}
+                  tab={tab}
+                  onCancel={() => setToCancel(reservation)}
+                  cancelling={cancel.isPending && cancel.variables === reservation.id}
+                />
+              ))}
+            </ul>
+          )}
+        </QueryState>
+      </Tabs>
+
+      <p className="muted data-note">{t('pages.reservations.historyNote')}</p>
+
+      <Dialog
+        open={toCancel !== null}
+        onClose={() => setToCancel(null)}
+        title={t('pages.reservations.cancelTitle')}
+        description={toCancel && <CancelSummary reservation={toCancel} chargerName={chargerName(toCancel)} />}
+        actions={
+          <>
+            <button type="button" className="button button--secondary" onClick={() => setToCancel(null)} autoFocus>
+              {t('pages.reservations.keep')}
+            </button>
+            <button type="button" className="button button--danger" onClick={confirmCancel}>
+              {t('pages.reservations.confirmCancel')}
+            </button>
+          </>
+        }
+      />
     </section>
+  )
+}
+
+function CancelSummary({ reservation, chargerName }: { reservation: Reservation; chargerName: string }) {
+  const { t } = useTranslation()
+  const time = useUkTime()
+
+  return (
+    <p>
+      {t('pages.reservations.cancelQuestion', {
+        charger: chargerName,
+        range: time.labelled(time.range(reservation.start, reservation.end)),
+      })}
+    </p>
+  )
+}
+
+interface ReservationItemProps {
+  reservation: Reservation
+  chargerName: string
+  now: number
+  tab: Tab
+  onCancel: () => void
+  cancelling: boolean
+}
+
+function ReservationItem({ reservation, chargerName, now, tab, onCancel, cancelling }: ReservationItemProps) {
+  const { t } = useTranslation()
+  const time = useUkTime()
+  const started = Date.parse(reservation.start) <= now
+
+  return (
+    <li className="card reservation">
+      <span className="charger-card__icon" aria-hidden="true">
+        <PlugIcon />
+      </span>
+      <div className="reservation__body">
+        <p className="reservation__charger">{chargerName}</p>
+        <p>
+          <time dateTime={reservation.start}>{time.range(reservation.start, reservation.end)}</time>
+          <span className="muted"> ({time.ukLabel})</span>
+        </p>
+        <p className="muted">{t('pages.chargingWindow.hours', { count: reservation.durationHours })}</p>
+      </div>
+      <div className="reservation__side">
+        {tab === 'upcoming' && started && <span className="badge badge--accent">{t('pages.reservations.inProgress')}</span>}
+        {tab === 'cancelled' && <span className="badge badge--info">{t('pages.reservations.statusCancelled')}</span>}
+        {tab === 'upcoming' && !started && (
+          <button type="button" className="button button--secondary" onClick={onCancel} disabled={cancelling}>
+            {t('pages.reservations.cancel')}
+          </button>
+        )}
+      </div>
+    </li>
   )
 }

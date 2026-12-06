@@ -67,11 +67,71 @@
     },
     "chargers": {
       "title": "Chargers",
-      "description": "Pick a charger and book a free slot."
+      "description": "Pick a charger and book a free slot.",
+      "listTitle": "Available chargers",
+      "areaFilter": "Filter by location",
+      "allAreas": "All",
+      "power": "{{value}} kW",
+      "selected": "Selected",
+      "noChargers": "No chargers.",
+      "pickCharger": "Pick a charger to see its calendar and book a slot.",
+      "fromWindow": "Slot from the charging window:",
+      "bookTitle": "Booking: {{charger}}",
+      "timesInUk": "All times are in {{ukLabel}}.",
+      "date": "Date",
+      "startTime": "Start",
+      "end": "Reservation ends",
+      "cleanShare": "Average clean energy share",
+      "noForecast": "no forecast for this slot",
+      "book": "Book",
+      "booking": "Booking…",
+      "booked": "{{charger}} booked",
+      "conflict": "This charger is taken {{ranges}}.",
+      "bookFrom": "Book from {{time}}",
+      "validation": {
+        "date": "Pick a date.",
+        "time": "Pick a start on the hour or half hour.",
+        "hours": "Charging must last 1 to 6 hours.",
+        "past": "This time has already passed — pick a later one."
+      },
+      "calendar": {
+        "title": "Charger calendar",
+        "hint": "Select a free range (drag, or press and hold on a phone) to fill in the form.",
+        "busy": "Taken",
+        "mine": "My reservation",
+        "draft": "Your selection",
+        "legend": "Calendar legend"
+      }
     },
     "reservations": {
       "title": "My reservations",
-      "description": "Upcoming reservations made from this browser."
+      "description": "Reservations from this browser: upcoming, past and cancelled.",
+      "tabsLabel": "Reservation type",
+      "tabs": {
+        "upcoming": "Upcoming",
+        "past": "Past",
+        "cancelled": "Cancelled"
+      },
+      "empty": {
+        "upcoming": "You have no upcoming reservations.",
+        "past": "No past reservations.",
+        "cancelled": "No cancelled reservations."
+      },
+      "bookNow": "Book a charger",
+      "charger": "Charger {{id}}",
+      "inProgress": "In progress",
+      "statusCancelled": "Cancelled",
+      "cancel": "Cancel",
+      "cancelTitle": "Cancel this reservation?",
+      "cancelQuestion": "{{charger}}, {{range}}. The slot will be freed for others.",
+      "keep": "No, keep it",
+      "confirmCancel": "Yes, cancel",
+      "cancelled": "Reservation cancelled: {{charger}}",
+      "export": "Export reservations",
+      "downloadIcs": "Download .ics",
+      "downloadCsv": "Download CSV",
+      "downloading": "Downloading…",
+      "historyNote": "Past and cancelled reservations are remembered in this browser. The export includes upcoming reservations."
     },
     "notFound": {
       "title": "Page not found",
