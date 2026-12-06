@@ -1,0 +1,75 @@
+{
+  "app": {
+    "name": "GreenCharge",
+    "tagline": "Ładuj, gdy prąd jest najczystszy",
+    "skipToContent": "Przejdź do treści"
+  },
+  "nav": {
+    "label": "Nawigacja główna",
+    "energyMix": "Miks energii",
+    "chargingWindow": "Okno ładowania",
+    "chargers": "Ładowarki",
+    "reservations": "Moje rezerwacje"
+  },
+  "settings": {
+    "theme": "Motyw",
+    "themeLight": "Włącz jasny motyw",
+    "themeDark": "Włącz ciemny motyw",
+    "language": "Język",
+    "languages": {
+      "pl": "Polski",
+      "en": "English"
+    }
+  },
+  "pages": {
+    "energyMix": {
+      "title": "Miks energii",
+      "description": "Średni udział źródeł energii w Wielkiej Brytanii dziś, jutro i pojutrze."
+    },
+    "chargingWindow": {
+      "title": "Okno ładowania",
+      "description": "Najczystsze okno ładowania o wybranej długości (1–6 h) w ciągu najbliższych dwóch dni."
+    },
+    "chargers": {
+      "title": "Ładowarki",
+      "description": "Wybierz ładowarkę i zarezerwuj wolny termin."
+    },
+    "reservations": {
+      "title": "Moje rezerwacje",
+      "description": "Nadchodzące rezerwacje z tej przeglądarki."
+    },
+    "notFound": {
+      "title": "Nie ma takiej strony",
+      "back": "Wróć do miksu energii"
+    }
+  },
+  "queryState": {
+    "loading": "Ładowanie…",
+    "connecting": "Łączę z serwerem…",
+    "connectingHint": "Serwer mógł zostać uśpiony — pierwsze uruchomienie może potrwać kilkanaście sekund.",
+    "errorTitle": "Nie udało się pobrać danych",
+    "retry": "Spróbuj ponownie",
+    "empty": "Brak danych do wyświetlenia."
+  },
+  "time": {
+    "ukLabel": "czas UK"
+  },
+  "errors": {
+    "INVALID_DURATION": "Czas ładowania musi wynosić od 1 do 6 pełnych godzin.",
+    "START_IN_PAST": "Początek rezerwacji nie może być w przeszłości.",
+    "START_NOT_ALIGNED": "Rezerwacja musi zaczynać się o pełnej godzinie lub o wpół do.",
+    "CHARGING_WINDOW_NOT_FOUND": "Prognoza nie zawiera ciągłego okna o tej długości.",
+    "CARBON_API_UNAVAILABLE": "Serwis prognoz miksu energii jest chwilowo niedostępny.",
+    "MISSING_CLIENT_ID": "Brak identyfikatora przeglądarki. Odśwież stronę.",
+    "INVALID_CLIENT_ID": "Nieprawidłowy identyfikator przeglądarki. Wyczyść dane strony i odśwież.",
+    "INVALID_RANGE": "Nieprawidłowy zakres dat.",
+    "CHARGER_NOT_FOUND": "Nie znaleziono ładowarki.",
+    "RESERVATION_NOT_FOUND": "Nie znaleziono rezerwacji — mogła zostać już anulowana.",
+    "RESERVATION_CONFLICT": "Ten termin jest już zajęty.",
+    "RESERVATION_ALREADY_STARTED": "Nie można anulować rezerwacji, która już się rozpoczęła.",
+    "BAD_REQUEST": "Nieprawidłowe żądanie.",
+    "NETWORK_ERROR": "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.",
+    "SERVER_ERROR": "Błąd serwera. Spróbuj ponownie za chwilę.",
+    "UNKNOWN_ERROR": "Coś poszło nie tak."
+  }
+}

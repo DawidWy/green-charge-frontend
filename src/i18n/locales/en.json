@@ -1,0 +1,75 @@
+{
+  "app": {
+    "name": "GreenCharge",
+    "tagline": "Charge when the grid is cleanest",
+    "skipToContent": "Skip to content"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "energyMix": "Energy mix",
+    "chargingWindow": "Charging window",
+    "chargers": "Chargers",
+    "reservations": "My reservations"
+  },
+  "settings": {
+    "theme": "Theme",
+    "themeLight": "Switch to light theme",
+    "themeDark": "Switch to dark theme",
+    "language": "Language",
+    "languages": {
+      "pl": "Polski",
+      "en": "English"
+    }
+  },
+  "pages": {
+    "energyMix": {
+      "title": "Energy mix",
+      "description": "Average share of energy sources in Great Britain today, tomorrow and the day after."
+    },
+    "chargingWindow": {
+      "title": "Charging window",
+      "description": "The cleanest charging window of the chosen length (1–6 h) over the next two days."
+    },
+    "chargers": {
+      "title": "Chargers",
+      "description": "Pick a charger and book a free slot."
+    },
+    "reservations": {
+      "title": "My reservations",
+      "description": "Upcoming reservations made from this browser."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "back": "Back to the energy mix"
+    }
+  },
+  "queryState": {
+    "loading": "Loading…",
+    "connecting": "Connecting to the server…",
+    "connectingHint": "The server may have been asleep — the first start can take a few seconds.",
+    "errorTitle": "Could not load data",
+    "retry": "Try again",
+    "empty": "Nothing to show."
+  },
+  "time": {
+    "ukLabel": "UK time"
+  },
+  "errors": {
+    "INVALID_DURATION": "Charging time must be 1 to 6 whole hours.",
+    "START_IN_PAST": "A reservation cannot start in the past.",
+    "START_NOT_ALIGNED": "A reservation must start on the hour or half past.",
+    "CHARGING_WINDOW_NOT_FOUND": "The forecast has no continuous window of this length.",
+    "CARBON_API_UNAVAILABLE": "The energy mix forecast service is temporarily unavailable.",
+    "MISSING_CLIENT_ID": "Browser identifier is missing. Refresh the page.",
+    "INVALID_CLIENT_ID": "Invalid browser identifier. Clear site data and refresh.",
+    "INVALID_RANGE": "Invalid date range.",
+    "CHARGER_NOT_FOUND": "Charger not found.",
+    "RESERVATION_NOT_FOUND": "Reservation not found — it may have been cancelled already.",
+    "RESERVATION_CONFLICT": "This slot is already taken.",
+    "RESERVATION_ALREADY_STARTED": "A reservation that has already started cannot be cancelled.",
+    "BAD_REQUEST": "Invalid request.",
+    "NETWORK_ERROR": "Cannot reach the server. Check your connection and try again.",
+    "SERVER_ERROR": "Server error. Please try again in a moment.",
+    "UNKNOWN_ERROR": "Something went wrong."
+  }
+}
