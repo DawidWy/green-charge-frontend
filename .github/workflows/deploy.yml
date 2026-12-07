@@ -1,0 +1,86 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+
+    permissions:
+      contents: read
+      id-token: write # OIDC federation with Entra ID (federated credential on github-web-deployer)
+
+    steps:
+      # Until the environment is set up (backend deploy/setup-azure.sh) skip instead of failing.
+      - name: Check configuration
+        id: config
+        env:
+          ACCOUNT: ${{ vars.WEB_STORAGE_ACCOUNT }}
+          API: ${{ vars.VITE_API_BASE_URL }}
+          CLIENT: ${{ vars.AZURE_CLIENT_ID }}
+        run: |
+          if [ -z "$ACCOUNT" ] || [ -z "$API" ] || [ -z "$CLIENT" ]; then
+            echo "::warning::WEB_STORAGE_ACCOUNT, VITE_API_BASE_URL or AZURE_CLIENT_ID is missing in the production environment - deploy skipped."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v4
+        if: steps.config.outputs.ready == 'true'
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install, test and build
+        if: steps.config.outputs.ready == 'true'
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+      - name: Azure login (OIDC)
+        if: steps.config.outputs.ready == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # Storage static website ($web container). Hashed assets first and cached for a year, then index.html
+      # and the rest with no-cache, so a browser never gets a new index.html pointing at missing assets.
+      # Finally, files from earlier builds are removed.
+      - name: Upload to Azure Storage
+        if: steps.config.outputs.ready == 'true'
+        env:
+          ACCOUNT: ${{ vars.WEB_STORAGE_ACCOUNT }}
+        run: |
+          set -euo pipefail
+          common=(--account-name "$ACCOUNT" --auth-mode login --destination '$web' --overwrite --output none)
+          az storage blob upload-batch "${common[@]}" --source dist/assets --destination-path assets \
+            --content-cache-control 'public, max-age=31536000, immutable'
+          rsync -a --exclude /assets dist/ rest/
+          az storage blob upload-batch "${common[@]}" --source rest --content-cache-control 'no-cache'
+
+          (cd dist && find . -type f | sed 's|^\./||' | sort) > new.txt
+          az storage blob list --account-name "$ACCOUNT" --auth-mode login --container-name '$web' \
+            --query '[].name' -o tsv | sort > old.txt
+          comm -23 old.txt new.txt | while IFS= read -r blob; do
+            echo "Deleting $blob"
+            az storage blob delete --account-name "$ACCOUNT" --auth-mode login --container-name '$web' \
+              --name "$blob" --output none
+          done
