@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next'
 import type { Charger } from '../../api'
 import { currentLanguage } from '../../i18n'
 import { PlugIcon } from '../icons'
+import badge from '../../styles/badge.module.css'
+import page from '../../styles/page.module.css'
 import { ToggleGroup, type ToggleOption } from '../ToggleGroup'
+import s from './ChargerList.module.css'
 
 const ALL = ''
 
@@ -32,14 +35,14 @@ export function ChargerList({ chargers, selectedId, onSelect }: ChargerListProps
   const visible = area === ALL ? chargers : chargers.filter((c) => chargerArea(c) === area)
 
   return (
-    <section className="chargers" aria-labelledby="chargers-title">
-      <div className="chargers__header">
-        <h2 id="chargers-title" className="section-title">
+    <section className={s.chargers} aria-labelledby="chargers-title">
+      <div className={s.header}>
+        <h2 id="chargers-title" className={page.sectionTitle}>
           {t('pages.chargers.listTitle')}
         </h2>
         {areas.length > 1 && (
           <ToggleGroup
-            className="chargers__filter"
+            className={s.filter}
             options={options}
             value={area}
             onChange={setArea}
@@ -48,29 +51,29 @@ export function ChargerList({ chargers, selectedId, onSelect }: ChargerListProps
         )}
       </div>
 
-      <ul className="charger-grid">
+      <ul className={s.grid}>
         {visible.map((charger) => {
           const selected = charger.id === selectedId
           return (
             <li key={charger.id}>
               <button
                 type="button"
-                className="card charger-card"
+                className={s.card}
                 aria-pressed={selected}
                 onClick={() => onSelect(charger)}
               >
-                <span className="charger-card__icon" aria-hidden="true">
+                <span className={s.icon} aria-hidden="true">
                   <PlugIcon />
                 </span>
-                <span className="charger-card__body">
-                  <span className="charger-card__name">{charger.name}</span>
+                <span className={s.body}>
+                  <span className={s.name}>{charger.name}</span>
                   <span className="muted">{charger.location}</span>
-                  <span className="charger-card__specs">
-                    <span className="badge badge--info">
+                  <span className={s.specs}>
+                    <span className={badge.info}>
                       {t('pages.chargers.power', { value: numberFormat.format(charger.powerKw) })}
                     </span>
-                    <span className="badge badge--info">{charger.connectorType}</span>
-                    {selected && <span className="badge badge--accent">{t('pages.chargers.selected')}</span>}
+                    <span className={badge.info}>{charger.connectorType}</span>
+                    {selected && <span className={badge.accent}>{t('pages.chargers.selected')}</span>}
                   </span>
                 </span>
               </button>

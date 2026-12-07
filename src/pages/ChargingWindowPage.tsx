@@ -13,7 +13,12 @@ import { useNow } from '../hooks/useNow'
 import { currentLanguage } from '../i18n'
 import { formatPercent } from '../lib/format'
 import { toUk, ukDateKey } from '../lib/time'
+import { cx } from '../lib/cx'
 import { useUkTime } from '../lib/useUkTime'
+import card from '../styles/card.module.css'
+import form from '../styles/form.module.css'
+import page from '../styles/page.module.css'
+import s from './ChargingWindowPage.module.css'
 
 const DEFAULT_HOURS = 3
 const HOUR_OPTIONS = Array.from({ length: MAX_HOURS - MIN_HOURS + 1 }, (_, i) => MIN_HOURS + i)
@@ -57,46 +62,46 @@ function WindowResult({ result, updating, charger }: WindowResultProps) {
   const endLabel = crossesMidnight ? time.dateTime(result.end) : endsAtMidnight ? '24:00' : time.time(result.end)
 
   return (
-    <article className="card result-card" aria-labelledby="result-title" aria-busy={updating}>
-      <header className="result-card__header">
-        <h2 id="result-title" className="result-card__eyebrow">
+    <article className={s.result} aria-labelledby="result-title" aria-busy={updating}>
+      <header className={s.header}>
+        <h2 id="result-title" className={s.eyebrow}>
           <LeafIcon width={16} height={16} />
           {t('pages.chargingWindow.resultTitle', { hours: result.hours })}
         </h2>
-        {updating && <span className="muted result-card__updating">{t('pages.chargingWindow.updating')}</span>}
+        {updating && <span className={cx('muted', s.updating)}>{t('pages.chargingWindow.updating')}</span>}
       </header>
 
-      <p className="result-card__day">
+      <p className={s.day}>
         {crossesMidnight
           ? `${time.calendarDate(startDay)} – ${time.calendarDate(endDay)}`
           : time.calendarDate(startDay)}
       </p>
 
-      <p className="result-card__time">
+      <p className={s.time}>
         <time dateTime={result.start}>{startLabel}</time>
         <span aria-hidden="true"> → </span>
         <span className="visually-hidden"> – </span>
         <time dateTime={result.end}>{endLabel}</time>
-        <span className="muted result-card__zone"> ({time.ukLabel})</span>
+        <span className={cx('muted', s.zone)}> ({time.ukLabel})</span>
       </p>
 
-      <p className="day-card__value">
-        <span className="day-card__percent result-card__percent">{formatPercent(result.cleanShare, language)}</span>
+      <p className={s.value}>
+        <span className={s.percent}>{formatPercent(result.cleanShare, language)}</span>
         <span className="muted">{t('pages.chargingWindow.cleanEnergy')}</span>
       </p>
 
       {charger && (
-        <p className="result-card__charger">
+        <p className={s.charger}>
           <PlugIcon width={16} height={16} aria-hidden="true" />
           {t('pages.chargingWindow.freeOn', { charger: charger.name })}
         </p>
       )}
 
-      <Link to={bookingHref(result, charger?.id)} className="button result-card__book">
+      <Link to={bookingHref(result, charger?.id)} className={s.book}>
         {t('pages.chargingWindow.book')}
       </Link>
 
-      <p className="muted data-note result-card__note">
+      <p className={cx('muted', s.note)}>
         {t('pages.energyMix.fetchedAt', { time: time.labelled(time.dateTime(result.fetchedAt)) })}
         {result.isStale && ` · ${t('pages.energyMix.stale')}`}
       </p>
@@ -139,11 +144,11 @@ export function ChargingWindowPage() {
   const result = windowQuery.data
 
   return (
-    <section className="page">
+    <section className={page.page}>
       <PageHeader title={t('pages.chargingWindow.title')} description={t('pages.chargingWindow.description')} />
 
-      <div className="window-controls">
-        <span className="window-controls__label" aria-hidden="true">
+      <div className={s.controls}>
+        <span className={s.controlsLabel} aria-hidden="true">
           {t('pages.chargingWindow.durationLabel')}
         </span>
         <ToggleGroup
@@ -154,11 +159,11 @@ export function ChargingWindowPage() {
         />
       </div>
 
-      <div className="field window-controls__charger">
+      <div className={s.chargerField}>
         <label htmlFor="window-charger">{t('pages.chargingWindow.chargerLabel')}</label>
         <select
           id="window-charger"
-          className="input"
+          className={form.input}
           value={chargerId ?? ''}
           onChange={(event) => selectCharger(event.target.value)}
           disabled={!chargersQuery.isSuccess}
@@ -171,12 +176,12 @@ export function ChargingWindowPage() {
             </option>
           ))}
         </select>
-        <p id="window-charger-hint" className="muted field__hint">
+        <p id="window-charger-hint" className={cx('muted', form.hint)}>
           {t('pages.chargingWindow.chargerHint')}
         </p>
       </div>
 
-      <QueryState<ChargingWindow> query={windowQuery} skeleton={<div className="card"><Skeleton lines={4} /></div>}>
+      <QueryState<ChargingWindow> query={windowQuery} skeleton={<div className={card.card}><Skeleton lines={4} /></div>}>
         {(data) => <WindowResult result={data} updating={windowQuery.isPlaceholderData} charger={charger} />}
       </QueryState>
 

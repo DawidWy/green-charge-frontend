@@ -20,6 +20,7 @@ import { currentLanguage } from '../../i18n'
 import { formatPercent } from '../../lib/format'
 import { UK_TIME_ZONE, ukDateKey } from '../../lib/time'
 import { useUkTime } from '../../lib/useUkTime'
+import s from './CleanShareChart.module.css'
 
 const inUk = tz(UK_TIME_ZONE)
 /** Narrow screens get a tick every 12 h so the day labels at midnight are never dropped. */
@@ -53,7 +54,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: readonl
   if (!active || !point) return null
 
   return (
-    <div className="chart-tooltip">
+    <div className={s.tooltip}>
       <p className="muted">{time.labelled(time.range(point.x, point.to))}</p>
       <p>
         {t('pages.energyMix.tooltipClean')}: <strong>{formatPercent(point.clean, currentLanguage())}</strong>
@@ -94,13 +95,13 @@ export function CleanShareChart({ intervals, now, highlight, title, description 
     midnights.includes(value) ? time.calendarDate(ukDateKey(value), 'EEE d') : time.time(value)
 
   return (
-    <figure className="card chart-card">
-      <figcaption className="chart-card__caption">
-        <h2 className="chart-card__title">{title ?? t('pages.energyMix.chartTitle')}</h2>
+    <figure className={s.card}>
+      <figcaption>
+        <h2 className={s.title}>{title ?? t('pages.energyMix.chartTitle')}</h2>
         <p className="muted">{description ?? t('pages.energyMix.chartDescription', { ukLabel: time.ukLabel })}</p>
       </figcaption>
 
-      <div className="chart-card__plot">
+      <div className={s.plot}>
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={data} margin={{ top: 20, right: 12, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" />

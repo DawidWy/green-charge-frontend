@@ -52,7 +52,7 @@
     },
     "chargingWindow": {
       "title": "Okno ładowania",
-      "description": "Najczystsze okno ładowania o wybranej długości (1–6 h) w ciągu najbliższych dwóch dni.",
+      "description": "Najczystsze okno ładowania o wybranej długości (1-6 h) w ciągu najbliższych dwóch dni.",
       "durationLabel": "Czas ładowania",
       "hoursShort": "{{count}} h",
       "hours_one": "{{count}} godzina",

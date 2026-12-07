@@ -1,0 +1,31 @@
+.card {
+  composes: card from '../../styles/card.module.css';
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.title {
+  font-size: 1.05rem;
+}
+
+.plot {
+  height: 16rem;
+  margin-left: calc(-1 * var(--space-2));
+}
+
+@media (min-width: 768px) {
+  .plot {
+    height: 20rem;
+  }
+}
+
+.tooltip {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 0.8125rem;
+}

@@ -1,0 +1,18 @@
+.bar {
+  display: flex;
+  gap: 2px;
+  height: 0.875rem;
+  overflow: hidden;
+  border-radius: 4px;
+}
+
+.empty {
+  composes: bar;
+  background: repeating-linear-gradient(135deg, var(--surface-2) 0 6px, transparent 6px 12px);
+  border: 1px dashed var(--border);
+}
+
+.segment {
+  flex-basis: 0;
+  min-width: 2px;
+}

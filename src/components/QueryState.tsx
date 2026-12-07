@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next'
 
 import { useDelayedFlag } from '../hooks/useDelayedFlag'
 import { errorMessage } from '../i18n/errorMessage'
+import button from '../styles/button.module.css'
 import { AlertIcon } from './icons'
+import s from './QueryState.module.css'
 import { Skeleton } from './Skeleton'
 
 /** After this long the backend is probably cold-starting, so say so instead of a bare skeleton. */
@@ -28,12 +30,12 @@ export function QueryState<T>({ query, children, isEmpty, empty, skeleton }: Que
 
   if (query.isPending) {
     return (
-      <div className="query-state" role="status" aria-live="polite" aria-busy="true">
+      <div className={s.state} role="status" aria-live="polite" aria-busy="true">
         {slow ? (
-          <div className="query-state__connecting">
-            <span className="spinner" aria-hidden="true" />
+          <div className={s.connecting}>
+            <span className={s.spinner} aria-hidden="true" />
             <div>
-              <p className="query-state__title">{t('queryState.connecting')}</p>
+              <p className={s.title}>{t('queryState.connecting')}</p>
               <p className="muted">{t('queryState.connectingHint')}</p>
             </div>
           </div>
@@ -47,15 +49,15 @@ export function QueryState<T>({ query, children, isEmpty, empty, skeleton }: Que
 
   if (query.isError) {
     return (
-      <div className="query-state query-state--error" role="alert">
-        <AlertIcon className="query-state__icon" />
+      <div className={s.error} role="alert">
+        <AlertIcon className={s.icon} />
         <div>
-          <p className="query-state__title">{t('queryState.errorTitle')}</p>
+          <p className={s.title}>{t('queryState.errorTitle')}</p>
           <p className="muted">{errorMessage(query.error, t)}</p>
         </div>
         <button
           type="button"
-          className="button"
+          className={button.primary}
           onClick={() => void query.refetch()}
           disabled={query.isRefetching}
         >
@@ -68,7 +70,7 @@ export function QueryState<T>({ query, children, isEmpty, empty, skeleton }: Que
   const data = query.data as T
 
   if (isEmpty?.(data)) {
-    return <div className="query-state query-state--empty">{empty ?? <p className="muted">{t('queryState.empty')}</p>}</div>
+    return <div className={s.empty}>{empty ?? <p className="muted">{t('queryState.empty')}</p>}</div>
   }
 
   return <>{children(data)}</>

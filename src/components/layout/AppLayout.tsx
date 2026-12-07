@@ -2,6 +2,7 @@ import { Link, Outlet } from 'react-router'
 import { useTranslation } from 'react-i18next'
 
 import { LeafIcon } from '../icons'
+import s from './AppLayout.module.css'
 import { LanguageSwitcher } from './LanguageSwitcher'
 import { Navigation } from './Navigation'
 import { routes } from './navItems'
@@ -11,20 +12,20 @@ export function AppLayout() {
   const { t } = useTranslation()
 
   return (
-    <div className="app-shell">
-      <a className="skip-link" href="#main">
+    <div className={s.shell}>
+      <a className={s.skipLink} href="#main">
         {t('app.skipToContent')}
       </a>
 
-      <header className="app-header">
-        <Link to={routes.energyMix} className="brand">
-          <LeafIcon className="brand__icon" />
-          <span className="brand__text">
-            <span className="brand__name">{t('app.name')}</span>
-            <span className="brand__tagline">{t('app.tagline')}</span>
+      <header className={s.header}>
+        <Link to={routes.energyMix} className={s.brand}>
+          <LeafIcon className={s.brandIcon} />
+          <span className={s.brandText}>
+            <span className={s.brandName}>{t('app.name')}</span>
+            <span className={s.brandTagline}>{t('app.tagline')}</span>
           </span>
         </Link>
-        <div className="app-header__controls">
+        <div className={s.controls}>
           <LanguageSwitcher />
           <ThemeToggle />
         </div>
@@ -32,7 +33,7 @@ export function AppLayout() {
 
       <Navigation variant="sidebar" />
 
-      <main id="main" className="app-main" tabIndex={-1}>
+      <main id="main" className={s.main} tabIndex={-1}>
         <Outlet />
       </main>
 

@@ -12,7 +12,11 @@ import { QueryState } from '../components/QueryState'
 import { Skeleton } from '../components/Skeleton'
 import { useNow } from '../hooks/useNow'
 import { toUk, ukDateKey } from '../lib/time'
+import { cx } from '../lib/cx'
 import { useUkTime } from '../lib/useUkTime'
+import card from '../styles/card.module.css'
+import page from '../styles/page.module.css'
+import s from './EnergyMixPage.module.css'
 
 const RELATIVE_DAYS: RelativeDay[] = ['today', 'tomorrow', 'dayAfter']
 
@@ -34,9 +38,9 @@ function forecastEnds(intervals: Interval[] | undefined): Map<string, string> {
 }
 
 const cardsSkeleton = (
-  <div className="day-cards">
+  <div className={s.dayCards}>
     {[0, 1, 2].map((i) => (
-      <div key={i} className="card">
+      <div key={i} className={card.card}>
         <Skeleton lines={3} />
       </div>
     ))}
@@ -55,14 +59,14 @@ export function EnergyMixPage() {
   const relative = useMemo(() => relativeDays(now), [now])
 
   return (
-    <section className="page">
+    <section className={page.page}>
 
       <PageHeader title={t('pages.energyMix.title')} description={t('pages.energyMix.description')} />
 
       <QueryState<EnergyMix> query={mixQuery} isEmpty={(data) => data.days.length === 0} skeleton={cardsSkeleton}>
         {(mix) => (
           <>
-            <div className="day-cards">
+            <div className={s.dayCards}>
 
               {mix.days.map((day) => (
                 <DayMixCard
@@ -79,7 +83,7 @@ export function EnergyMixPage() {
 
             <FuelTable days={mix.days} />
 
-            <p className="muted data-note">
+            <p className={cx('muted', page.dataNote)}>
               {t('pages.energyMix.fetchedAt', { time: time.labelled(time.dateTime(mix.fetchedAt)) })}
               {mix.isStale && ` · ${t('pages.energyMix.stale')}`}
             </p>

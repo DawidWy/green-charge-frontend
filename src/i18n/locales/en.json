@@ -52,7 +52,7 @@
     },
     "chargingWindow": {
       "title": "Charging window",
-      "description": "The cleanest charging window of the chosen length (1–6 h) over the next two days.",
+      "description": "The cleanest charging window of the chosen length (1-6 h) over the next two days.",
       "durationLabel": "Charging time",
       "hoursShort": "{{count}} h",
       "hours_one": "{{count}} hour",

@@ -1,0 +1,6 @@
+.linked {
+  composes: info from '../styles/badge.module.css';
+  align-self: flex-start;
+  padding: var(--space-2) var(--space-3);
+  font-size: 0.875rem;
+}

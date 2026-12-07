@@ -1,0 +1,21 @@
+@layer reset, primitives;
+
+@layer primitives {
+  .card {
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  /* Highlighted card (cleanest day, charging window result). */
+  .highlighted {
+    composes: card;
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 1px var(--accent),
+      var(--shadow);
+    background: linear-gradient(180deg, var(--accent-soft), var(--surface) 70%);
+  }
+}

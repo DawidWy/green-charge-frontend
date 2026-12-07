@@ -1,0 +1,56 @@
+/* Variants compose `primary`, so a single class is enough: className={button.secondary}. */
+@layer reset, primitives;
+
+@layer primitives {
+  .primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 2.5rem;
+    padding: 0 var(--space-4);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: var(--accent);
+    color: var(--accent-contrast);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--transition);
+  }
+
+  .primary:hover {
+    background: var(--accent-strong);
+  }
+
+  .primary:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .secondary {
+    composes: primary;
+    border-color: var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .secondary:hover {
+    background: var(--surface-2);
+  }
+
+  .danger {
+    composes: primary;
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .danger:hover {
+    background: var(--danger);
+    filter: brightness(0.92);
+  }
+
+  :global(:root[data-theme='dark']) .danger {
+    color: #1a0b0b;
+  }
+}

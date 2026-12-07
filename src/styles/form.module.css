@@ -1,0 +1,43 @@
+@layer reset, primitives;
+
+@layer primitives {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .field label,
+  .label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .input {
+    min-height: 2.5rem;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    color-scheme: light;
+  }
+
+  :global(:root[data-theme='dark']) .input {
+    color-scheme: dark;
+  }
+
+  .input[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+
+  .error {
+    color: var(--danger);
+    font-size: 0.8125rem;
+  }
+
+  .hint {
+    font-size: 0.8125rem;
+  }
+}

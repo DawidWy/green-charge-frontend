@@ -12,7 +12,12 @@ import { MAX_HOURS, useChargerReservations, type ReservationRange } from '../../
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import { currentLanguage } from '../../i18n'
 import { errorMessage } from '../../i18n/errorMessage'
+import { cx } from '../../lib/cx'
 import { UK_TIME_ZONE } from '../../lib/time'
+import alert from '../../styles/alert.module.css'
+import button from '../../styles/button.module.css'
+import page from '../../styles/page.module.css'
+import s from './BookingCalendar.module.css'
 
 const PLUGINS = [timeGridPlugin, interactionPlugin, luxonPlugin]
 const TIME_FORMAT = { hour: '2-digit', minute: '2-digit', hour12: false } as const
@@ -26,13 +31,14 @@ interface BookingCalendarProps {
   selection: { start: Date; end: Date } | null
   onSelect: (start: Date, end: Date) => void
   now: number
+  className?: string
 }
 
 /**
  * Week (day on phones) of a charger in UK time: occupied slots, the user's own ones in another colour,
  * and the draft from the form. Selecting free slots fills the form.
  */
-export function BookingCalendar({ chargerId, selection, onSelect, now }: BookingCalendarProps) {
+export function BookingCalendar({ chargerId, selection, onSelect, now, className }: BookingCalendarProps) {
   const { t } = useTranslation()
   const calendarRef = useRef<FullCalendar>(null)
   const narrow = useMediaQuery('(max-width: 639px)')
@@ -57,7 +63,7 @@ export function BookingCalendar({ chargerId, selection, onSelect, now }: Booking
       start: r.start,
       end: r.end,
       title: r.isMine ? t('pages.chargers.calendar.mine') : t('pages.chargers.calendar.busy'),
-      classNames: [r.isMine ? 'slot slot--mine' : 'slot slot--busy'],
+      classNames: [r.isMine ? s.mine : s.busy],
       extendedProps: { kind: (r.isMine ? 'mine' : 'busy') satisfies SlotKind },
     }))
 
@@ -67,7 +73,7 @@ export function BookingCalendar({ chargerId, selection, onSelect, now }: Booking
         start: selection.start,
         end: selection.end,
         title: t('pages.chargers.calendar.draft'),
-        classNames: ['slot slot--draft'],
+        classNames: [s.draft],
         extendedProps: { kind: 'draft' satisfies SlotKind },
       })
     }
@@ -88,24 +94,24 @@ export function BookingCalendar({ chargerId, selection, onSelect, now }: Booking
   }
 
   return (
-    <section className="card calendar" aria-labelledby="calendar-title">
-      <header className="calendar__header">
-        <h3 id="calendar-title" className="section-title">
+    <section className={cx(s.calendar, className)} aria-labelledby="calendar-title">
+      <header>
+        <h3 id="calendar-title" className={page.sectionTitle}>
           {t('pages.chargers.calendar.title')}
         </h3>
-        <p className="muted calendar__hint">{t('pages.chargers.calendar.hint')}</p>
+        <p className={cx('muted', s.hint)}>{t('pages.chargers.calendar.hint')}</p>
       </header>
 
       {reservations.isError && (
-        <div className="inline-alert" role="alert">
+        <div className={alert.alert} role="alert">
           <span>{errorMessage(reservations.error, t)}</span>
-          <button type="button" className="button button--secondary" onClick={() => void reservations.refetch()}>
+          <button type="button" className={button.secondary} onClick={() => void reservations.refetch()}>
             {t('queryState.retry')}
           </button>
         </div>
       )}
 
-      <div className="calendar__frame" aria-busy={reservations.isFetching}>
+      <div className={s.frame} aria-busy={reservations.isFetching}>
         <FullCalendar
           ref={calendarRef}
           plugins={PLUGINS}
@@ -137,17 +143,17 @@ export function BookingCalendar({ chargerId, selection, onSelect, now }: Booking
         />
       </div>
 
-      <ul className="calendar__legend" aria-label={t('pages.chargers.calendar.legend')}>
+      <ul className={s.legend} aria-label={t('pages.chargers.calendar.legend')}>
         <li>
-          <span className="calendar__swatch slot--busy" aria-hidden="true" />
+          <span className={cx(s.swatch, s.busy)} aria-hidden="true" />
           {t('pages.chargers.calendar.busy')}
         </li>
         <li>
-          <span className="calendar__swatch slot--mine" aria-hidden="true" />
+          <span className={cx(s.swatch, s.mine)} aria-hidden="true" />
           {t('pages.chargers.calendar.mine')}
         </li>
         <li>
-          <span className="calendar__swatch slot--draft" aria-hidden="true" />
+          <span className={cx(s.swatch, s.draft)} aria-hidden="true" />
           {t('pages.chargers.calendar.draft')}
         </li>
       </ul>

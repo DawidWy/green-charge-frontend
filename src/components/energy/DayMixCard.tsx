@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next'
 import type { DailyMix } from '../../api'
 import { currentLanguage } from '../../i18n'
 import { formatPercent } from '../../lib/format'
+import { cx } from '../../lib/cx'
 import { useUkTime } from '../../lib/useUkTime'
+import badge from '../../styles/badge.module.css'
 import { ClockIcon, LeafIcon } from '../icons'
+import s from './DayMixCard.module.css'
 import { MixBar } from './MixBar'
 
 export type RelativeDay = 'today' | 'tomorrow' | 'dayAfter'
@@ -24,15 +27,15 @@ export function DayMixCard({ day, relativeDay, forecastEnd }: DayMixCardProps) {
   const titleId = `day-${day.date}`
 
   return (
-    <article className={`card day-card${day.isCleanest ? ' day-card--cleanest' : ''}`} aria-labelledby={titleId}>
-      <header className="day-card__header">
-        <h2 id={titleId} className="day-card__title">
+    <article className={cx(s.card, day.isCleanest && s.cleanest)} aria-labelledby={titleId}>
+      <header className={s.header}>
+        <h2 id={titleId} className={s.title}>
           {relativeDay ? t(`pages.energyMix.relative.${relativeDay}`) : time.calendarDate(day.date, 'EEEE')}
-          <span className="day-card__date muted">{time.calendarDate(day.date, 'd MMMM')}</span>
+          <span className={cx(s.date, 'muted')}>{time.calendarDate(day.date, 'd MMMM')}</span>
         </h2>
 
         {day.isCleanest && (
-          <span className="badge badge--accent">
+          <span className={badge.accent}>
             <LeafIcon width={14} height={14} />
             {t('pages.energyMix.cleanest')}
           </span>
@@ -40,15 +43,15 @@ export function DayMixCard({ day, relativeDay, forecastEnd }: DayMixCardProps) {
 
       </header>
 
-      <p className="day-card__value">
-        <span className="day-card__percent">{hasData ? formatPercent(day.cleanShare, language) : '—'}</span>
+      <p className={s.value}>
+        <span className={s.percent}>{hasData ? formatPercent(day.cleanShare, language) : '—'}</span>
         <span className="muted">{t('pages.energyMix.cleanEnergy')}</span>
       </p>
 
       <MixBar fuels={day.fuels} cleanShare={day.cleanShare} />
 
       {!day.isComplete && (
-        <p className="badge badge--info day-card__partial">
+        <p className={s.partial}>
           <ClockIcon width={14} height={14} />
           <span>
             <strong>{t('pages.energyMix.partial')}</strong>

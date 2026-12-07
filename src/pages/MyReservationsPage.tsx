@@ -26,7 +26,12 @@ import { currentLanguage } from '../i18n'
 import { errorMessage } from '../i18n/errorMessage'
 import { averageCleanShare } from '../lib/booking'
 import { formatPercent } from '../lib/format'
+import { cx } from '../lib/cx'
 import { useUkTime } from '../lib/useUkTime'
+import badge from '../styles/badge.module.css'
+import button from '../styles/button.module.css'
+import page from '../styles/page.module.css'
+import s from './MyReservationsPage.module.css'
 
 const TABS = ['upcoming', 'past', 'cancelled'] as const
 type Tab = (typeof TABS)[number]
@@ -77,7 +82,7 @@ export function MyReservationsPage() {
     label: (
       <>
         {t(`pages.reservations.tabs.${value}`)}
-        {mine.isSuccess && <span className="tabs__count">{groups[value].length}</span>}
+        {mine.isSuccess && <span className={s.tabCount}>{groups[value].length}</span>}
       </>
     ),
   }))
@@ -116,15 +121,15 @@ export function MyReservationsPage() {
   const chargerName = (r: Reservation) => r.chargerName ?? t('pages.reservations.charger', { id: r.chargerId })
 
   return (
-    <section className="page">
+    <section className={page.page}>
       <PageHeader title={t('pages.reservations.title')} description={t('pages.reservations.description')} />
 
-      <div className="export-actions" role="group" aria-label={t('pages.reservations.export')}>
-        <button type="button" className="button button--secondary" onClick={() => void download('ics')} disabled={downloading !== null}>
+      <div className={s.exportActions} role="group" aria-label={t('pages.reservations.export')}>
+        <button type="button" className={button.secondary} onClick={() => void download('ics')} disabled={downloading !== null}>
           <CalendarIcon width={16} height={16} />
           {downloading === 'ics' ? t('pages.reservations.downloading') : t('pages.reservations.downloadIcs')}
         </button>
-        <button type="button" className="button button--secondary" onClick={() => void download('csv')} disabled={downloading !== null}>
+        <button type="button" className={button.secondary} onClick={() => void download('csv')} disabled={downloading !== null}>
           {downloading === 'csv' ? t('pages.reservations.downloading') : t('pages.reservations.downloadCsv')}
         </button>
       </div>
@@ -135,10 +140,10 @@ export function MyReservationsPage() {
           skeleton={<Skeleton lines={3} height="4.5rem" />}
           isEmpty={() => groups[tab].length === 0}
           empty={
-            <div className="empty-state">
+            <div className={s.emptyState}>
               <p className="muted">{t(`pages.reservations.empty.${tab}`)}</p>
               {tab === 'upcoming' && (
-                <Link to={routes.chargers} className="button">
+                <Link to={routes.chargers} className={button.primary}>
                   {t('pages.reservations.bookNow')}
                 </Link>
               )}
@@ -146,7 +151,7 @@ export function MyReservationsPage() {
           }
         >
           {() => (
-            <ul className="reservation-list">
+            <ul className={s.list}>
               {groups[tab].map((reservation) => (
                 <ReservationItem
                   key={reservation.id}
@@ -164,7 +169,7 @@ export function MyReservationsPage() {
         </QueryState>
       </Tabs>
 
-      <p className="muted data-note">{t('pages.reservations.historyNote')}</p>
+      <p className={cx('muted', page.dataNote)}>{t('pages.reservations.historyNote')}</p>
 
       <Dialog
         open={toCancel !== null}
@@ -173,10 +178,10 @@ export function MyReservationsPage() {
         description={toCancel && <CancelSummary reservation={toCancel} chargerName={chargerName(toCancel)} />}
         actions={
           <>
-            <button type="button" className="button button--secondary" onClick={() => setToCancel(null)} autoFocus>
+            <button type="button" className={button.secondary} onClick={() => setToCancel(null)} autoFocus>
               {t('pages.reservations.keep')}
             </button>
-            <button type="button" className="button button--danger" onClick={confirmCancel}>
+            <button type="button" className={button.danger} onClick={confirmCancel}>
               {t('pages.reservations.confirmCancel')}
             </button>
           </>
@@ -219,16 +224,16 @@ function GreenScore({ reservation, intervals }: { reservation: Reservation; inte
 
   const share = averageCleanShare(intervals, new Date(reservation.start), new Date(reservation.end))
   if (share === null) {
-    return <p className="green-score green-score--none">{t('pages.reservations.greenScoreUnknown')}</p>
+    return <p className={cx(s.greenScore, s.none)}>{t('pages.reservations.greenScoreUnknown')}</p>
   }
 
   const level = greenLevel(share)
   return (
-    <p className={`green-score green-score--${level}`}>
+    <p className={cx(s.greenScore, s[level])}>
       <LeafIcon width={14} height={14} aria-hidden="true" />
       <span>
         {t('pages.reservations.greenScore')}: <strong>{formatPercent(share, currentLanguage())}</strong>
-        <span className="green-score__level"> · {t(`pages.reservations.greenLevels.${level}`)}</span>
+        <span className={s.level}> · {t(`pages.reservations.greenLevels.${level}`)}</span>
       </span>
     </p>
   )
@@ -250,12 +255,12 @@ function ReservationItem({ reservation, chargerName, intervals, now, tab, onCanc
   const started = Date.parse(reservation.start) <= now
 
   return (
-    <li className="card reservation">
-      <span className="charger-card__icon" aria-hidden="true">
+    <li className={s.reservation}>
+      <span className={s.icon} aria-hidden="true">
         <PlugIcon />
       </span>
-      <div className="reservation__body">
-        <p className="reservation__charger">{chargerName}</p>
+      <div className={s.body}>
+        <p className={s.charger}>{chargerName}</p>
         <p>
           <time dateTime={reservation.start}>{time.range(reservation.start, reservation.end)}</time>
           <span className="muted"> ({time.ukLabel})</span>
@@ -263,11 +268,11 @@ function ReservationItem({ reservation, chargerName, intervals, now, tab, onCanc
         <p className="muted">{t('pages.chargingWindow.hours', { count: reservation.durationHours })}</p>
         <GreenScore reservation={reservation} intervals={intervals} />
       </div>
-      <div className="reservation__side">
-        {tab === 'upcoming' && started && <span className="badge badge--accent">{t('pages.reservations.inProgress')}</span>}
-        {tab === 'cancelled' && <span className="badge badge--info">{t('pages.reservations.statusCancelled')}</span>}
+      <div className={s.side}>
+        {tab === 'upcoming' && started && <span className={badge.accent}>{t('pages.reservations.inProgress')}</span>}
+        {tab === 'cancelled' && <span className={badge.info}>{t('pages.reservations.statusCancelled')}</span>}
         {tab === 'upcoming' && !started && (
-          <button type="button" className="button button--secondary" onClick={onCancel} disabled={cancelling}>
+          <button type="button" className={button.secondary} onClick={onCancel} disabled={cancelling}>
             {t('pages.reservations.cancel')}
           </button>
         )}

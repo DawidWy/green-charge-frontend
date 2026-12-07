@@ -1,0 +1,10 @@
+.dayCards {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .dayCards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

@@ -11,6 +11,8 @@ import { QueryState } from '../components/QueryState'
 import { Skeleton } from '../components/Skeleton'
 import { initialBooking, reservationEnd, ukDateTimeToInstant } from '../lib/booking'
 import { useUkTime } from '../lib/useUkTime'
+import page from '../styles/page.module.css'
+import s from './ChargersPage.module.css'
 
 export function ChargersPage() {
   const { t } = useTranslation()
@@ -40,11 +42,11 @@ export function ChargersPage() {
   const linkedStart = ukDateTimeToInstant(initial.date, initial.time)
 
   return (
-    <section className="page">
+    <section className={page.page}>
       <PageHeader title={t('pages.chargers.title')} description={t('pages.chargers.description')} />
 
       {fromLink && !selected && (
-        <p className="badge badge--info chargers__linked">
+        <p className={s.linked}>
           <CalendarIcon width={16} height={16} />
           <span>
             {t('pages.chargers.fromWindow')}{' '}

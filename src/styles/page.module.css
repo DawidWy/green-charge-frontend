@@ -1,0 +1,20 @@
+@layer reset, primitives;
+
+@layer primitives {
+  .page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .sectionTitle {
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  /* Small print under a block, e.g. "fetched at …". */
+  .dataNote {
+    margin-top: calc(-1 * var(--space-3));
+    font-size: 0.8125rem;
+  }
+}

@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 
+import s from './Dialog.module.css'
+
 interface DialogProps {
   open: boolean
   onClose: () => void
@@ -28,7 +30,7 @@ export function Dialog({ open, onClose, title, description, actions }: DialogPro
   return (
     <dialog
       ref={ref}
-      className="dialog"
+      className={s.dialog}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}
@@ -37,8 +39,8 @@ export function Dialog({ open, onClose, title, description, actions }: DialogPro
         if (event.target === event.currentTarget) onClose()
       }}
     >
-      <div className="dialog__body">
-        <h2 id={titleId} className="dialog__title">
+      <div className={s.body}>
+        <h2 id={titleId} className={s.title}>
           {title}
         </h2>
         {description && (
@@ -46,7 +48,7 @@ export function Dialog({ open, onClose, title, description, actions }: DialogPro
             {description}
           </div>
         )}
-        <div className="dialog__actions">{actions}</div>
+        <div className={s.actions}>{actions}</div>
       </div>
     </dialog>
   )

@@ -26,12 +26,18 @@ import {
   ukDateTimeToInstant,
   type BookingValues,
 } from '../../lib/booking'
+import { cx } from '../../lib/cx'
 import { formatPercent } from '../../lib/format'
 import { ukDateKey } from '../../lib/time'
 import { useUkTime } from '../../lib/useUkTime'
+import alert from '../../styles/alert.module.css'
+import button from '../../styles/button.module.css'
+import form from '../../styles/form.module.css'
+import page from '../../styles/page.module.css'
 import { AlertIcon, LeafIcon } from '../icons'
 import { ToggleGroup, type ToggleOption } from '../ToggleGroup'
 import { BookingCalendar } from './BookingCalendar'
+import s from './BookingPanel.module.css'
 
 const HOUR_OPTIONS = Array.from({ length: MAX_HOURS - MIN_HOURS + 1 }, (_, i) => MIN_HOURS + i)
 
@@ -108,25 +114,25 @@ export function BookingPanel({ charger, initial }: BookingPanelProps) {
 
   const fieldError = (message?: string) =>
     message ? (
-      <p className="field__error" role="alert">
+      <p className={form.error} role="alert">
         {t(message as 'pages.chargers.validation.past')}
       </p>
     ) : null
 
   return (
-    <section className="booking" aria-labelledby="booking-title" id="booking">
-      <form className="card booking__form" onSubmit={onSubmit} noValidate>
-        <h2 id="booking-title" className="section-title">
+    <section className={s.booking} aria-labelledby="booking-title" id="booking">
+      <form className={s.form} onSubmit={onSubmit} noValidate>
+        <h2 id="booking-title" className={page.sectionTitle}>
           {t('pages.chargers.bookTitle', { charger: charger.name })}
         </h2>
-        <p className="muted booking__zone">{t('pages.chargers.timesInUk', { ukLabel: time.ukLabel })}</p>
+        <p className={cx('muted', s.zone)}>{t('pages.chargers.timesInUk', { ukLabel: time.ukLabel })}</p>
 
-        <div className="field">
+        <div className={form.field}>
           <label htmlFor="booking-date">{t('pages.chargers.date')}</label>
           <input
             id="booking-date"
             type="date"
-            className="input"
+            className={form.input}
             min={ukDateKey(now)}
             aria-invalid={!!errors.date}
             {...register('date')}
@@ -134,9 +140,9 @@ export function BookingPanel({ charger, initial }: BookingPanelProps) {
           {fieldError(errors.date?.message)}
         </div>
 
-        <div className="field">
+        <div className={form.field}>
           <label htmlFor="booking-time">{t('pages.chargers.startTime')}</label>
-          <select id="booking-time" className="input" aria-invalid={!!errors.time} {...register('time')}>
+          <select id="booking-time" className={form.input} aria-invalid={!!errors.time} {...register('time')}>
             {timeOptions.map((option) => (
               <option key={option} value={option} disabled={ukDateTimeToInstant(date, option).getTime() < now}>
                 {option}
@@ -146,8 +152,8 @@ export function BookingPanel({ charger, initial }: BookingPanelProps) {
           {fieldError(errors.time?.message)}
         </div>
 
-        <div className="field">
-          <span className="field__label" id="booking-hours">
+        <div className={form.field}>
+          <span className={form.label} id="booking-hours">
             {t('pages.chargingWindow.durationLabel')}
           </span>
           <Controller
@@ -165,7 +171,7 @@ export function BookingPanel({ charger, initial }: BookingPanelProps) {
           {fieldError(errors.hours?.message)}
         </div>
 
-        <dl className="booking__preview" aria-live="polite">
+        <dl className={s.preview} aria-live="polite">
           <div>
             <dt className="muted">{t('pages.chargers.end')}</dt>
             <dd>{end ? time.labelled(time.dateTime(end)) : '—'}</dd>
@@ -174,7 +180,7 @@ export function BookingPanel({ charger, initial }: BookingPanelProps) {
             <dt className="muted">{t('pages.chargers.cleanShare')}</dt>
             <dd>
               {cleanShare !== null ? (
-                <span className="booking__share">
+                <span className={s.share}>
                   <LeafIcon width={16} height={16} />
                   {formatPercent(cleanShare, language)}
                 </span>
@@ -189,7 +195,7 @@ export function BookingPanel({ charger, initial }: BookingPanelProps) {
 
         {error && <BookingError error={error} requestedStart={mutation.variables?.start} onBookFrom={bookFrom} busy={mutation.isPending} />}
 
-        <button type="submit" className="button booking__submit" disabled={mutation.isPending}>
+        <button type="submit" className={s.submit} disabled={mutation.isPending}>
           {mutation.isPending ? t('pages.chargers.booking') : t('pages.chargers.book')}
         </button>
       </form>
@@ -199,6 +205,7 @@ export function BookingPanel({ charger, initial }: BookingPanelProps) {
         selection={start && end ? { start, end } : null}
         onSelect={onCalendarSelect}
         now={now}
+        className={s.calendar}
       />
     </section>
   )
@@ -225,11 +232,11 @@ function BookingError({ error, requestedStart, onBookFrom, busy }: BookingErrorP
     const next = error.nextFreeStart
 
     return (
-      <div className="inline-alert" role="alert">
-        <AlertIcon className="inline-alert__icon" />
+      <div className={alert.alert} role="alert">
+        <AlertIcon className={alert.icon} />
         <p>{ranges ? t('pages.chargers.conflict', { ranges }) : t('errors.RESERVATION_CONFLICT')}</p>
         {next && (
-          <button type="button" className="button button--secondary" onClick={() => onBookFrom(next)} disabled={busy}>
+          <button type="button" className={button.secondary} onClick={() => onBookFrom(next)} disabled={busy}>
             {t('pages.chargers.bookFrom', { time: label(next) })}
           </button>
         )}
@@ -240,8 +247,8 @@ function BookingError({ error, requestedStart, onBookFrom, busy }: BookingErrorP
   const rules = error.errors
 
   return (
-    <div className="inline-alert" role="alert">
-      <AlertIcon className="inline-alert__icon" />
+    <div className={alert.alert} role="alert">
+      <AlertIcon className={alert.icon} />
       {rules.length > 0 ? (
         <ul>
           {rules.map((rule) => (

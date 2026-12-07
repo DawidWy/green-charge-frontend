@@ -1,0 +1,53 @@
+.details {
+  composes: card from '../../styles/card.module.css';
+  padding: 0;
+}
+
+.summary {
+  padding: var(--space-3) var(--space-4);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.scroll {
+  overflow-x: auto;
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.table tbody th {
+  font-weight: 400;
+}
+
+.table tfoot th,
+.table tfoot td {
+  border-bottom: 0;
+  font-weight: 700;
+}
+
+.table .num {
+  text-align: right;
+}
+
+.swatch {
+  composes: swatch from './FuelLegend.module.css';
+}

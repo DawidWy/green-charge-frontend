@@ -1,5 +1,7 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
 
+import s from './Tabs.module.css'
+
 export interface TabItem<T extends string> {
   value: T
   label: ReactNode
@@ -39,8 +41,8 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, children 
   }
 
   return (
-    <div className="tabs">
-      <div ref={listRef} className="segmented tabs__list" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+    <div className={s.tabs}>
+      <div ref={listRef} className={s.list} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
         {tabs.map((tab) => {
           const selected = tab.value === value
           return (
@@ -49,7 +51,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, children 
               id={tabId(tab.value)}
               type="button"
               role="tab"
-              className="segmented__option tabs__tab"
+              className={s.tab}
               aria-selected={selected}
               aria-controls={panelId}
               tabIndex={selected ? 0 : -1}
@@ -60,7 +62,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, label, children 
           )
         })}
       </div>
-      <div id={panelId} role="tabpanel" aria-labelledby={tabId(value)} className="tabs__panel">
+      <div id={panelId} role="tabpanel" aria-labelledby={tabId(value)} className={s.panel}>
         {children}
       </div>
     </div>
